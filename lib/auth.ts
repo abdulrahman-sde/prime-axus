@@ -10,9 +10,13 @@ export const GOOGLE_LOGIN_ENABLED = Boolean(
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
 );
 // Email codes need working email delivery, otherwise nobody could ever sign in.
-export const EMAIL_CODE_LOGIN_ENABLED = Boolean(
+const EMAIL_DELIVERY_CONFIGURED = Boolean(
   process.env.RESEND_API_KEY && process.env.EMAIL_FROM,
 );
+// In local development the code is printed to the server console instead, so
+// the flow can be tested without Resend. Production requires real delivery.
+export const EMAIL_CODE_LOGIN_ENABLED =
+  EMAIL_DELIVERY_CONFIGURED || process.env.NODE_ENV !== "production";
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
@@ -80,6 +84,10 @@ export const auth = betterAuth({
               select: { role: true },
             });
             if (user?.role === "ADMIN") return;
+            if (!EMAIL_DELIVERY_CONFIGURED) {
+              console.log(`[dev] sign-in code for ${email}: ${otp}`);
+              return;
+            }
             await sendEmail(
               email,
               `Your ${BUSINESS_NAME} sign-in code`,

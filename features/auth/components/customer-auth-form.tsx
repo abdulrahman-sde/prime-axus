@@ -202,9 +202,6 @@ export function CustomerAuthForm({
         </p>
       )}
 
-      <p className="text-center text-xs text-muted-foreground">
-        No password needed. New here? Signing in creates your account.
-      </p>
       <p className="text-center text-sm text-muted-foreground">
         {mode === "signup" ? "Already have an account?" : "New here?"}{" "}
         <Link
