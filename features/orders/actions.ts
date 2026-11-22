@@ -110,13 +110,12 @@ export async function updateOrderStatus(
     return tx.order.update({ where: { id: input.id }, data });
   });
 
-  // Email the customer once, when the order first becomes shipped or the
-  // tracking details change.
-  const becameShipped =
-    input.status === "SHIPPED" &&
-    (existing.status !== "SHIPPED" ||
-      existing.trackingNumber !== updated.trackingNumber);
-  if (becameShipped && updated.trackingNumber) {
+  // Tell the customer about the change (best effort). PENDING is internal.
+  const statusChanged = existing.status !== updated.status;
+  const trackingChanged =
+    updated.status === "SHIPPED" &&
+    existing.trackingNumber !== updated.trackingNumber;
+  if ((statusChanged || trackingChanged) && updated.status !== "PENDING") {
     const ref = orderRef(updated.id);
     // Older orders have no token yet; create one lazily.
     let token = updated.trackingToken;
@@ -127,24 +126,52 @@ export async function updateOrderStatus(
         data: { trackingToken: token },
       });
     }
-    const lines = [
-      `Hi ${updated.customerName}, your order ${ref} has shipped!`,
-      "",
-      `Carrier: ${updated.trackingCarrier}`,
-      `Tracking number: ${updated.trackingNumber}`,
-      ...(updated.trackingUrl
-        ? [`Track your package: ${updated.trackingUrl}`]
-        : []),
-      "",
-      `Check your order status any time (private link): ${trackingLink(siteUrl, token)}`,
-      "",
-      `Questions? Reply to this email or write to ${CONTACT_EMAIL}.`,
-      `- ${BUSINESS_NAME}`,
-    ];
+    const link = `Check your order status any time (private link): ${trackingLink(siteUrl, token)}`;
+    const hello = `Hi ${updated.customerName},`;
+    let subject: string;
+    let body: string[];
+    switch (updated.status) {
+      case "PAID":
+        subject = `Your ${BUSINESS_NAME} order ${ref} is confirmed`;
+        body = [
+          `${hello} your order ${ref} is confirmed and payment is received. We're packing it now and will email you the tracking number when it ships.`,
+        ];
+        break;
+      case "SHIPPED":
+        subject = `Your ${BUSINESS_NAME} order ${ref} has shipped`;
+        body = [
+          `${hello} your order ${ref} has shipped!`,
+          "",
+          `Carrier: ${updated.trackingCarrier}`,
+          `Tracking number: ${updated.trackingNumber}`,
+          ...(updated.trackingUrl
+            ? [`Track your package: ${updated.trackingUrl}`]
+            : []),
+        ];
+        break;
+      case "DELIVERED":
+        subject = `Your ${BUSINESS_NAME} order ${ref} was delivered`;
+        body = [
+          `${hello} your order ${ref} is marked as delivered. If anything is wrong, tell us within the return window and we'll help.`,
+        ];
+        break;
+      default:
+        subject = `Your ${BUSINESS_NAME} order ${ref} was cancelled`;
+        body = [
+          `${hello} your order ${ref} has been cancelled. If you already paid, we'll refund it to the original payment method. Questions? We're happy to help.`,
+        ];
+    }
     await sendEmail(
       updated.customerEmail,
-      `Your ${BUSINESS_NAME} order ${ref} has shipped`,
-      lines.join("\n"),
+      subject,
+      [
+        ...body,
+        "",
+        link,
+        "",
+        `Questions? Reply to this email or write to ${CONTACT_EMAIL}.`,
+        `- ${BUSINESS_NAME}`,
+      ].join("\n"),
     );
   }
 }

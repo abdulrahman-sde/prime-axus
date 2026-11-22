@@ -13,6 +13,12 @@ export const POLICY_LAST_UPDATED = "November 14, 2026";
 // through WhatsApp and payment is arranged when we confirm the order.
 export const CHECKOUT_ENABLED = Boolean(process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID);
 
+// What customers are told happens after they place an order while online
+// payment is not live. Keep this true: it is a promise we must meet.
+export const PAYMENT_FOLLOWUP_TIME = "1 business day";
+export const PAYMENT_FOLLOWUP =
+  `We'll send an invoice and payment details within ${PAYMENT_FOLLOWUP_TIME} by WhatsApp or email.`;
+
 export const SHIPPING_FLAT_RATE = 0; // free standard shipping on every order
 export const SHIPPING_PROCESSING = "1–2 business days";
 export const SHIPPING_TRANSIT = "5–7 business days";
