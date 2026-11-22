@@ -23,7 +23,7 @@ const FAQS = [
     q: "How do I pay?",
     a: CHECKOUT_ENABLED
       ? "You pay online at checkout through our payment provider. We never see or store your card details."
-      : "Add items to your cart and send your order to us on WhatsApp. We confirm availability and send payment instructions before anything ships. Online checkout is coming soon.",
+      : "Add items to your cart and send your order to us on WhatsApp. We confirm stock and your total, then send an invoice with payment instructions, such as a bank transfer. Nothing ships until payment is received, and you get a tracking number once it does. Online checkout is coming soon.",
   },
   {
     q: "Where do you ship?",

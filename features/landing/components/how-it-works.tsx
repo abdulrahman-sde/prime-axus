@@ -10,7 +10,7 @@ const STEPS = CHECKOUT_ENABLED
   : [
       { title: "Pick your products", description: "Browse the catalog and add what you need to your cart." },
       { title: "Send your order on WhatsApp", description: "Enter your delivery details at checkout and send us the prefilled message." },
-      { title: "We confirm and arrange payment", description: "We confirm availability and send payment instructions." },
+      { title: "We confirm and invoice you", description: "We check stock, confirm your total and delivery address, then send an invoice with payment instructions, such as a bank transfer." },
       { title: "We ship it", description: `Once paid, your order ships within ${SHIPPING_PROCESSING}.` },
     ];
 
