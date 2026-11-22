@@ -50,14 +50,14 @@ export function renderEmail(content: EmailContent, siteUrl: string) {
     `<p style="margin:0 0 16px;font-size:15px;line-height:24px;color:${INK};">${esc(text)}</p>`;
 
   const code = content.code
-    ? `<div style="margin:8px 0 24px;border-radius:12px;background:#ffffff;border:1px solid ${BORDER};padding:22px 12px;text-align:center;font-size:34px;font-weight:600;letter-spacing:10px;color:${INK};font-family:'SFMono-Regular',Menlo,Consolas,monospace;">${esc(content.code)}</div>`
+    ? `<div style="margin:8px 0 24px;border-radius:12px;background:#ffffff;border:1px solid ${BORDER};padding:22px 12px;text-align:center;font-size:34px;font-weight:500;letter-spacing:10px;color:${INK};font-family:'SFMono-Regular',Menlo,Consolas,monospace;">${esc(content.code)}</div>`
     : "";
 
   const details = content.details?.length
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;border:1px solid ${BORDER};border-radius:12px;">${content.details
         .map(
           (d, i) =>
-            `<tr><td style="padding:12px 16px;font-size:13px;color:${MUTED};${i > 0 ? `border-top:1px solid ${BORDER};` : ""}">${esc(d.label)}</td><td align="right" style="padding:12px 16px;font-size:14px;font-weight:600;color:${INK};${i > 0 ? `border-top:1px solid ${BORDER};` : ""}">${esc(d.value)}</td></tr>`,
+            `<tr><td style="padding:12px 16px;font-size:13px;color:${MUTED};${i > 0 ? `border-top:1px solid ${BORDER};` : ""}">${esc(d.label)}</td><td align="right" style="padding:12px 16px;font-size:14px;font-weight:500;color:${INK};${i > 0 ? `border-top:1px solid ${BORDER};` : ""}">${esc(d.value)}</td></tr>`,
         )
         .join("")}</table>`
     : "";
@@ -74,7 +74,7 @@ export function renderEmail(content: EmailContent, siteUrl: string) {
               it.meta
                 ? `<div style="font-size:12px;color:${MUTED};margin-top:2px;">${esc(it.meta)}</div>`
                 : ""
-            }</td><td align="right" style="padding:10px 0;border-top:1px solid ${BORDER};font-size:14px;font-weight:600;color:${INK};white-space:nowrap;">${esc(it.amount)}</td></tr>`,
+            }</td><td align="right" style="padding:10px 0;border-top:1px solid ${BORDER};font-size:14px;font-weight:500;color:${INK};white-space:nowrap;">${esc(it.amount)}</td></tr>`,
         )
         .join("")}</table>`
     : "";
@@ -83,13 +83,13 @@ export function renderEmail(content: EmailContent, siteUrl: string) {
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">${content.totals
         .map(
           (t) =>
-            `<tr><td style="padding:4px 0;font-size:${t.strong ? 15 : 13}px;color:${t.strong ? INK : MUTED};${t.strong ? "font-weight:600;border-top:1px solid " + BORDER + ";padding-top:10px;" : ""}">${esc(t.label)}</td><td align="right" style="padding:4px 0;font-size:${t.strong ? 15 : 13}px;color:${INK};font-weight:${t.strong ? 700 : 500};${t.strong ? "border-top:1px solid " + BORDER + ";padding-top:10px;" : ""}">${esc(t.value)}</td></tr>`,
+            `<tr><td style="padding:4px 0;font-size:${t.strong ? 15 : 13}px;color:${t.strong ? INK : MUTED};${t.strong ? "font-weight:500;border-top:1px solid " + BORDER + ";padding-top:10px;" : ""}">${esc(t.label)}</td><td align="right" style="padding:4px 0;font-size:${t.strong ? 15 : 13}px;color:${INK};font-weight:500;${t.strong ? "border-top:1px solid " + BORDER + ";padding-top:10px;" : ""}">${esc(t.value)}</td></tr>`,
         )
         .join("")}</table>`
     : "";
 
   const button = content.button
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 20px;"><tr><td style="border-radius:999px;background:${INK};"><a href="${esc(content.button.url)}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">${esc(content.button.label)}</a></td></tr></table>`
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 20px;"><tr><td style="border-radius:999px;background:${INK};"><a href="${esc(content.button.url)}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:500;color:#ffffff;text-decoration:none;border-radius:999px;">${esc(content.button.label)}</a></td></tr></table>`
     : "";
 
   const footnote = content.footnote
@@ -103,8 +103,8 @@ export function renderEmail(content: EmailContent, siteUrl: string) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:24px 12px;"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid ${BORDER};">
 <tr><td style="background:linear-gradient(180deg,#dbeafe 0%,#ffffff 100%);padding:28px 32px 8px;">
-<a href="${esc(base)}" style="text-decoration:none;"><img src="${LOGO_URL}" height="26" alt="${esc(BUSINESS_NAME)}" style="display:block;height:26px;width:auto;border:0;font-size:18px;font-weight:700;color:${INK};" /></a>
-<h1 style="margin:24px 0 8px;font-size:28px;line-height:34px;font-weight:700;color:${INK};letter-spacing:-0.5px;">${esc(content.heading)}</h1>
+<a href="${esc(base)}" style="text-decoration:none;"><img src="${LOGO_URL}" height="26" alt="${esc(BUSINESS_NAME)}" style="display:block;height:26px;width:auto;border:0;font-size:18px;font-weight:500;color:${INK};" /></a>
+<h1 style="margin:24px 0 8px;font-size:28px;line-height:34px;font-weight:500;color:${INK};letter-spacing:-0.5px;">${esc(content.heading)}</h1>
 </td></tr>
 <tr><td style="padding:8px 32px 8px;">
 ${(content.paragraphs ?? []).map(p).join("")}${code}${details}${items}${totals}${button}${footnote}
