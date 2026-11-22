@@ -37,38 +37,48 @@ const FAQS = [
 
 export default function Faq() {
   return (
-    <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-      <div className="mb-8">
-        <h2 className="text-[clamp(1.5rem,1.2rem+1vw,2rem)] font-medium tracking-tight text-foreground">
-          Frequently asked questions
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          More in our{" "}
-          <Link href="/shipping-policy" className="underline underline-offset-4">
-            shipping
-          </Link>{" "}
-          and{" "}
-          <Link href="/return-policy" className="underline underline-offset-4">
-            return
-          </Link>{" "}
-          policies.
-        </p>
-      </div>
-      <div className="divide-y divide-border rounded-2xl border border-border">
-        {FAQS.map(({ q, a }) => (
-          <details key={q} className="group px-5 py-4">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
-              {q}
-              <span
-                aria-hidden="true"
-                className="text-lg leading-none text-muted-foreground transition-transform group-open:rotate-45"
-              >
-                +
-              </span>
-            </summary>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">{a}</p>
-          </details>
-        ))}
+    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="max-w-3xl">
+        <div className="mb-8">
+          <h2 className="text-[clamp(1.5rem,1.2rem+1vw,2rem)] font-medium tracking-tight text-foreground">
+            Frequently asked questions
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            More in our{" "}
+            <Link
+              href="/shipping-policy"
+              className="underline underline-offset-4"
+            >
+              shipping
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/return-policy"
+              className="underline underline-offset-4"
+            >
+              return
+            </Link>{" "}
+            policies.
+          </p>
+        </div>
+        <div className="divide-y divide-border rounded-2xl border border-border">
+          {FAQS.map(({ q, a }) => (
+            <details key={q} className="group px-5 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                {q}
+                <span
+                  aria-hidden="true"
+                  className="text-lg leading-none text-muted-foreground transition-transform group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                {a}
+              </p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );
