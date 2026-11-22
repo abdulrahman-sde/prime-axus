@@ -3,7 +3,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ChevronDown, Menu2, Search, ShoppingCart, User } from "reicon-react";
+import { ChevronDown, Menu2, Search, ShoppingCart } from "reicon-react";
 import {
   Sheet,
   SheetContent,
@@ -93,14 +93,6 @@ export default function Header({ categories }: { categories: TopCategory[] }) {
               )}
             </Link>
 
-            <Link
-              href="/login"
-              className="hidden items-center gap-2 rounded-full px-3 py-2 text-foreground transition-colors hover:bg-muted md:flex"
-            >
-              <User size={20} />
-              <span className="text-sm font-medium">Sign in</span>
-            </Link>
-
             <Sheet>
               <SheetTrigger
                 render={
@@ -186,13 +178,6 @@ export default function Header({ categories }: { categories: TopCategory[] }) {
                   >
                     <ShoppingCart size={16} />
                     Cart
-                  </Link>
-                  <Link
-                    href="/login"
-                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-                  >
-                    <User size={16} />
-                    Sign in
                   </Link>
                 </div>
               </SheetContent>
