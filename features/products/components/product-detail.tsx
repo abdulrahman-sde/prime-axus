@@ -6,6 +6,7 @@ import type { StoreProduct } from "@/types";
 import { formatPrice } from "@/lib/utils";
 import { AwardCertificate, Truck, Verified } from "reicon-react";
 import AddToCartButton from "@/features/cart/add-to-cart-button";
+import BackButton from "@/components/shared/back-button";
 import StructuredData from "@/components/seo/structured-data";
 
 export default function ProductDetail({ product }: { product: StoreProduct }) {
@@ -27,7 +28,7 @@ export default function ProductDetail({ product }: { product: StoreProduct }) {
     },
     offers: {
       "@type": "Offer",
-      priceCurrency: "PKR",
+      priceCurrency: "USD",
       price: String(product.price),
       availability: inStock
         ? "https://schema.org/InStock"
@@ -104,6 +105,7 @@ export default function ProductDetail({ product }: { product: StoreProduct }) {
       <StructuredData data={productJsonLd} />
       <StructuredData data={breadcrumbJsonLd} />
       <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      <BackButton />
       <div className="mb-lg">
         <p className="text-xs font-medium uppercase tracking-[0.24em] text-muted-foreground">
           {product.category ?? "Collection"}
@@ -179,11 +181,11 @@ export default function ProductDetail({ product }: { product: StoreProduct }) {
             </div>
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
               <AwardCertificate size={18} className="shrink-0 text-primary" />
-              <span>Bench-tested quality with warranty</span>
+              <span>30-day returns on every order</span>
             </div>
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
               <Verified size={18} className="shrink-0 text-primary" />
-              <span>Quality Verified — every unit checked before dispatch</span>
+              <span>Support replies within 1 business day</span>
             </div>
           </div>
 

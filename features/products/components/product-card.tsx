@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { formatPrice } from "@/lib/utils";
+import QuickAddButton from "@/features/cart/quick-add-button";
 import type { StoreProduct } from "@/types";
 
 export default function ProductCard({ product }: { product: StoreProduct }) {
@@ -38,6 +39,12 @@ export default function ProductCard({ product }: { product: StoreProduct }) {
           </span>
         </div>
       </div>
+      {product.stock !== 0 && (
+        <QuickAddButton
+          productId={product.id}
+          hasSizes={product.sizes.length > 0}
+        />
+      )}
     </div>
   );
 }
