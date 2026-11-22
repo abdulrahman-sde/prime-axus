@@ -18,9 +18,11 @@ export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: {
+    // Password sign-in is for staff only. Customers use Google or an email
+    // code, so password sign-up stays closed except when seeding the admin
+    // (ALLOW_ADMIN_SEED=true, see prisma/seed.ts).
     enabled: true,
-    // Customers can create accounts. They are always CUSTOMER: `role` below is
-    // not accepted from the client. Admins are created only by prisma/seed.ts.
+    disableSignUp: process.env.ALLOW_ADMIN_SEED !== "true",
     minPasswordLength: 8,
     maxPasswordLength: 128,
   },

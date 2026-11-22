@@ -3,11 +3,34 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, EyeClosed, EyeOpen, Lock } from "reicon-react";
+import { ArrowRight } from "reicon-react";
 import { TextureButton } from "@/components/ui/texture-button";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { safeNext } from "@/lib/safe-next";
+
+function GoogleIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+      <path
+        fill="#EA4335"
+        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+      />
+      <path
+        fill="#4285F4"
+        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+      />
+    </svg>
+  );
+}
 
 export function CustomerAuthForm({
   mode,
@@ -20,13 +43,9 @@ export function CustomerAuthForm({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [method, setMethod] = useState<"password" | "code">("password");
   const [codeSent, setCodeSent] = useState(false);
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -35,11 +54,6 @@ export function CustomerAuthForm({
   const otherHref = `${mode === "login" ? "/account/signup" : "/account/login"}${
     nextParam ? `?next=${encodeURIComponent(next)}` : ""
   }`;
-
-  function done() {
-    router.push(next);
-    router.refresh();
-  }
 
   async function handleGoogle() {
     setLoading(true);
@@ -60,236 +74,137 @@ export function CustomerAuthForm({
     setLoading(true);
     setError(null);
 
-    if (method === "code") {
-      if (!codeSent) {
-        const { error } = await authClient.emailOtp.sendVerificationOtp({
-          email: email.trim(),
-          type: "sign-in",
-        });
-        if (error) {
-          setError(error.message ?? "We could not send a code. Try again.");
-        } else {
-          setCodeSent(true);
-        }
-        setLoading(false);
-        return;
-      }
-      const { error } = await authClient.signIn.emailOtp({
+    if (!codeSent) {
+      const { error } = await authClient.emailOtp.sendVerificationOtp({
         email: email.trim(),
-        otp: otp.trim(),
+        type: "sign-in",
       });
       if (error) {
-        setError(error.message ?? "That code is not valid");
-        setLoading(false);
-        return;
+        setError(error.message ?? "We could not send a code. Try again.");
+      } else {
+        setCodeSent(true);
       }
-      done();
-      return;
-    }
-
-    if (mode === "signup" && password.length < 8) {
-      setError("Password must be at least 8 characters");
       setLoading(false);
       return;
     }
 
-    const { error } =
-      mode === "signup"
-        ? await authClient.signUp.email({
-            email: email.trim(),
-            password,
-            name: name.trim(),
-          })
-        : await authClient.signIn.email({ email: email.trim(), password });
-
+    const { error } = await authClient.signIn.emailOtp({
+      email: email.trim(),
+      otp: otp.trim(),
+    });
     if (error) {
-      setError(
-        error.message ??
-          (mode === "signup"
-            ? "We could not create your account"
-            : "Invalid email or password"),
-      );
+      setError(error.message ?? "That code is not valid");
       setLoading(false);
       return;
     }
-
-    done();
+    router.push(next);
+    router.refresh();
   }
-
-  const usingCode = method === "code";
 
   return (
     <div className="w-full max-w-sm space-y-4">
       {googleEnabled && (
-        <>
-          <TextureButton
-            type="button"
-            variant="secondary"
-            size="lg"
-            className="w-full"
-            disabled={loading}
-            onClick={handleGoogle}
-          >
-            Continue with Google
-          </TextureButton>
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
-            or
-            <span className="h-px flex-1 bg-border" />
-          </div>
-        </>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {mode === "signup" && !usingCode && (
-          <div className="space-y-1.5">
-            <label
-              htmlFor="name"
-              className="text-sm font-medium text-foreground"
-            >
-              Full name
-            </label>
-            <Input
-              id="name"
-              required
-              minLength={2}
-              maxLength={120}
-              autoComplete="name"
-              placeholder="Alex Rivera"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="h-11 px-3.5 text-base"
-            />
-          </div>
-        )}
-
-        <div className="space-y-1.5">
-          <label
-            htmlFor="email"
-            className="text-sm font-medium text-foreground"
-          >
-            Email
-          </label>
-          <Input
-            id="email"
-            type="email"
-            required
-            readOnly={usingCode && codeSent}
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="h-11 px-3.5 text-base"
-          />
-        </div>
-
-        {!usingCode && (
-          <div className="space-y-1.5">
-            <label
-              htmlFor="password"
-              className="text-sm font-medium text-foreground"
-            >
-              Password
-            </label>
-            <div className="relative">
-              <Lock
-                size={16}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
-              />
-              <Input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                required
-                minLength={mode === "signup" ? 8 : undefined}
-                maxLength={128}
-                autoComplete={
-                  mode === "signup" ? "new-password" : "current-password"
-                }
-                placeholder={
-                  mode === "signup" ? "At least 8 characters" : "••••••••"
-                }
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="h-11 pl-10 pr-10 text-base"
-              />
-              <button
-                type="button"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {showPassword ? <EyeClosed size={16} /> : <EyeOpen size={16} />}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {usingCode && codeSent && (
-          <div className="space-y-1.5">
-            <label
-              htmlFor="otp"
-              className="text-sm font-medium text-foreground"
-            >
-              6-digit code
-            </label>
-            <Input
-              id="otp"
-              required
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{6}"
-              maxLength={6}
-              placeholder="123456"
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              className="h-11 px-3.5 text-base tracking-widest"
-            />
-            <p className="text-xs text-muted-foreground">
-              We emailed a code to {email}. It expires in 10 minutes.
-            </p>
-          </div>
-        )}
-
-        {error && (
-          <p className="text-sm text-destructive" role="alert">
-            {error}
-          </p>
-        )}
-
         <TextureButton
-          type="submit"
-          size="lg"
+          type="button"
+          variant="secondary"
           className="w-full"
           disabled={loading}
+          onClick={handleGoogle}
         >
-          {loading
-            ? "Please wait..."
-            : usingCode
-              ? codeSent
-                ? "Verify and continue"
-                : "Email me a code"
-              : mode === "signup"
-                ? "Create account"
-                : "Sign in"}
-          {!loading && <ArrowRight size={16} />}
+          <GoogleIcon />
+          Continue with Google
         </TextureButton>
-      </form>
-
-      {codeEnabled && (
-        <button
-          type="button"
-          onClick={() => {
-            setMethod(usingCode ? "password" : "code");
-            setCodeSent(false);
-            setOtp("");
-            setError(null);
-          }}
-          className="w-full text-center text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
-        >
-          {usingCode ? "Use a password instead" : "Email me a sign-in code instead"}
-        </button>
       )}
 
+      {googleEnabled && codeEnabled && (
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          or
+          <span className="h-px flex-1 bg-border" />
+        </div>
+      )}
+
+      {codeEnabled && (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="email"
+              className="text-sm font-medium text-foreground"
+            >
+              Email
+            </label>
+            <Input
+              id="email"
+              type="email"
+              required
+              readOnly={codeSent}
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="h-10 px-3.5 text-sm"
+            />
+          </div>
+
+          {codeSent && (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="otp"
+                className="text-sm font-medium text-foreground"
+              >
+                6-digit code
+              </label>
+              <Input
+                id="otp"
+                required
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                placeholder="123456"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                className="h-10 px-3.5 text-sm tracking-widest"
+              />
+              <p className="text-xs text-muted-foreground">
+                We emailed a code to {email}. It expires in 10 minutes.
+              </p>
+            </div>
+          )}
+
+          {error && (
+            <p className="text-sm text-destructive" role="alert">
+              {error}
+            </p>
+          )}
+
+          <TextureButton type="submit" className="w-full" disabled={loading}>
+            {loading
+              ? "Please wait..."
+              : codeSent
+                ? "Verify and continue"
+                : "Email me a code"}
+            {!loading && <ArrowRight size={16} />}
+          </TextureButton>
+        </form>
+      )}
+
+      {!googleEnabled && !codeEnabled && (
+        <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">
+          Sign-in is not available yet. Please check back soon, or contact us
+          to place an order.
+        </p>
+      )}
+
+      {error && !codeEnabled && (
+        <p className="text-sm text-destructive" role="alert">
+          {error}
+        </p>
+      )}
+
+      <p className="text-center text-xs text-muted-foreground">
+        No password needed. New here? Signing in creates your account.
+      </p>
       <p className="text-center text-sm text-muted-foreground">
         {mode === "signup" ? "Already have an account?" : "New here?"}{" "}
         <Link
