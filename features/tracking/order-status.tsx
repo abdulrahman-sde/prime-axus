@@ -2,21 +2,24 @@ import type { TrackedOrder } from "@/lib/tracked-order";
 import { cn } from "@/lib/utils";
 
 const STEPS = [
-  { key: "PAID", label: "Order placed" },
+  { key: "PLACED", label: "Order placed" },
+  { key: "PAID", label: "Confirmed" },
   { key: "SHIPPED", label: "Shipped" },
   { key: "DELIVERED", label: "Delivered" },
 ] as const;
 
 function reached(order: TrackedOrder, key: (typeof STEPS)[number]["key"]) {
   if (order.status === "CANCELLED") return false;
-  if (key === "PAID") return true;
+  if (key === "PLACED") return true;
+  if (key === "PAID") return order.status !== "PENDING";
   if (key === "SHIPPED")
     return order.status === "SHIPPED" || order.status === "DELIVERED";
   return order.status === "DELIVERED";
 }
 
 function stepDate(order: TrackedOrder, key: (typeof STEPS)[number]["key"]) {
-  if (key === "PAID") return order.placedAt;
+  if (key === "PLACED") return order.placedAt;
+  if (key === "PAID") return null;
   if (key === "SHIPPED") return order.shippedAt;
   return order.deliveredAt;
 }
@@ -37,12 +40,8 @@ export default function OrderStatus({ order }: { order: TrackedOrder }) {
         <p className="mt-4 text-sm text-muted-foreground">
           This order was cancelled. Contact us if you have questions.
         </p>
-      ) : order.status === "PENDING" ? (
-        <p className="mt-4 text-sm text-muted-foreground">
-          We&apos;re waiting for payment confirmation on this order.
-        </p>
       ) : (
-        <ol className="mt-6 grid gap-4 sm:grid-cols-3">
+        <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((step) => {
             const done = reached(order, step.key);
             const date = stepDate(order, step.key);
@@ -76,6 +75,13 @@ export default function OrderStatus({ order }: { order: TrackedOrder }) {
             );
           })}
         </ol>
+      )}
+
+      {order.status === "PENDING" && (
+        <p className="mt-4 text-sm text-muted-foreground">
+          We&apos;re confirming this order. We&apos;ll contact you on WhatsApp
+          or email to arrange payment, then ship it.
+        </p>
       )}
 
       {order.trackingNumber && (

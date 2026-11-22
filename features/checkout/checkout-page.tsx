@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getCartProducts } from "@/features/cart/actions";
@@ -8,6 +8,7 @@ import {
   capturePaypalCheckout,
   createPaypalCheckout,
 } from "@/features/cart/payments";
+import { placeOrder } from "@/features/cart/place-order";
 import { PayPalButtons, PayPalScriptProvider } from "@paypal/react-paypal-js";
 import { useCart } from "@/hooks/use-cart";
 import type { StoreProduct } from "@/types";
@@ -17,6 +18,7 @@ import Skeleton from "@/components/shared/skeleton";
 import { toast } from "sonner";
 import {
   CHECKOUT_ENABLED,
+  PAYMENT_FOLLOWUP,
   SHIPPING_FLAT_RATE,
   SHIPPING_REGION,
   SHIPPING_TRANSIT,
@@ -60,14 +62,22 @@ function SectionTitle({
   );
 }
 
-export default function CheckoutPage() {
+export default function CheckoutPage({
+  user,
+}: {
+  user: { name: string; email: string };
+}) {
+  const [firstDefault, ...restName] = user.name.trim().split(/\s+/);
+  const lastDefault = restName.join(" ");
   const { items, clear } = useCart();
   const [products, setProducts] = useState<StoreProduct[]>([]);
   const [fetchedFor, setFetchedFor] = useState<string | null>(null);
   const [shippingMethod, setShippingMethod] =
     useState<(typeof shippingMethods)[number]["id"]>("standard");
   const [placedOrderId, setPlacedOrderId] = useState<string | null>(null);
-  const [pending] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [placedRef, setPlacedRef] = useState<string | null>(null);
+  const checkoutKey = useRef<string | null>(null);
 
   const itemsKey = items.map((item) => item.productId).join(",");
   const loading = fetchedFor !== itemsKey;
@@ -114,45 +124,39 @@ export default function CheckoutPage() {
     const f = new FormData(form);
     const v = (k: string) => String(f.get(k) ?? "").trim();
     return {
-      customerName: `${v("firstName")} ${v("lastName")}`,
-      customerEmail: v("email"),
+      customerName: `${v("firstName")} ${v("lastName")}`.trim(),
+      customerPhone: v("phone"),
       address: `${v("address")}, ${v("city")}, ${v("zip")}, ${v("country")}`,
     };
   }
 
-  function orderOnWhatsApp() {
+  async function handlePlaceOrder() {
     const form = document.getElementById("checkout-form") as HTMLFormElement;
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
     }
-    const f = new FormData(form);
-    const v = (k: string) => String(f.get(k) ?? "").trim();
-    const lines = cartRows.map(
-      (item) =>
-        `- ${item.name}${item.size ? ` (Size ${item.size})` : ""} x${item.qty} @ ${formatPrice(item.price)} = ${formatPrice(item.price * item.qty)}`,
-    );
-    const message = [
-      "Hi Prime Axus, I'd like to place an order:",
-      "",
-      ...lines,
-      "",
-      `Subtotal: ${formatPrice(subtotal)}`,
-      `Shipping: ${shipping === 0 ? "Free" : formatPrice(shipping)}`,
-      `Total: ${formatPrice(total)}`,
-      "",
-      `Name: ${v("firstName")} ${v("lastName")}`,
-      `Phone: ${v("phone") || "-"}`,
-      `Email: ${v("email")}`,
-      `Address: ${v("address")}, ${v("city")}, ${v("zip")}, ${v("country")}`,
-      "",
-      "Please confirm availability and send payment instructions.",
-    ].join("\n");
-    window.open(
-      `${CONTACT_WHATSAPP_HREF}?text=${encodeURIComponent(message)}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
+    if (pending) return;
+    setPending(true);
+    // One key per checkout, so a double-click or retry cannot create two orders.
+    checkoutKey.current ??= crypto.randomUUID();
+    try {
+      const { orderId, ref } = await placeOrder({
+        items: cartItems,
+        customer: readCustomer(),
+        checkoutKey: checkoutKey.current,
+      });
+      clear();
+      setPlacedRef(ref);
+      setPlacedOrderId(orderId);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "We could not place your order. Please try again.",
+      );
+      setPending(false);
+    }
   }
 
   const cartItems = items.map((item) => ({
@@ -162,32 +166,52 @@ export default function CheckoutPage() {
   }));
 
   if (placedOrderId) {
+    const ref = placedRef ?? placedOrderId.slice(-8).toUpperCase();
+    const waText = encodeURIComponent(
+      `Hi Prime Axus, I just placed order ${ref}.`,
+    );
     return (
       <main className="mx-auto flex w-full max-w-7xl flex-col items-center px-4 py-16 text-center sm:px-6 lg:px-8 lg:py-24">
         <span className="grid h-16 w-16 place-items-center rounded-full bg-tertiary/10 text-tertiary">
           <CheckCircle size={32} />
         </span>
         <h1 className="mt-6 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Order confirmed
+          {CHECKOUT_ENABLED ? "Order confirmed" : "Order placed"}
         </h1>
         <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground sm:text-base">
-          Thanks for your order (ref {placedOrderId.slice(-8).toUpperCase()}).
-          Keep this reference for any questions. Your order will be dispatched
-          within 1–2 business days.
+          Thanks! Your order number is{" "}
+          <span className="font-medium text-foreground">{ref}</span>.{" "}
+          {CHECKOUT_ENABLED
+            ? "Your order will be dispatched within 1–2 business days."
+            : `We'll reach out on WhatsApp or email to confirm it and arrange payment. ${PAYMENT_FOLLOWUP} Nothing has been charged.`}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <TextureButton
+            render={<Link href={`/account/orders/${placedOrderId}`} />}
+          >
+            View order status
+          </TextureButton>
+          <TextureButton
+            variant="secondary"
             render={<Link href="/products" />}
           >
             Continue shopping
           </TextureButton>
-          <TextureButton
-            variant="secondary"
-            render={<Link href="/" />}
-          >
-            Back to home
-          </TextureButton>
         </div>
+        {!CHECKOUT_ENABLED && (
+          <p className="mt-6 text-sm text-muted-foreground">
+            Questions about your order? Message us on WhatsApp{" "}
+            <a
+              href={`${CONTACT_WHATSAPP_HREF}?text=${waText}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-foreground underline underline-offset-4"
+            >
+              (optional)
+            </a>
+            .
+          </p>
+        )}
       </main>
     );
   }
@@ -262,7 +286,7 @@ export default function CheckoutPage() {
         <p className="mt-1 text-sm text-muted-foreground">
           {CHECKOUT_ENABLED
             ? "Secure checkout — your details are sent over an encrypted connection."
-            : "Place your order through WhatsApp. We confirm availability and arrange payment with you."}
+            : "Place your order now. Online payment is coming soon; we'll contact you to confirm it and arrange payment."}
         </p>
       </div>
 
@@ -286,32 +310,31 @@ export default function CheckoutPage() {
                   id="email"
                   name="email"
                   type="email"
+                  readOnly
+                  value={user.email}
+                  className="h-11 rounded-lg bg-muted/50 px-3.5 text-sm"
+                />
+                <p className="text-xs text-muted-foreground">
+                  From your account. Order updates are sent here.
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="phone"
+                  className="text-sm font-medium text-foreground"
+                >
+                  Phone / WhatsApp number
+                </label>
+                <Input
+                  id="phone"
+                  name="phone"
+                  type="tel"
                   required
-                  placeholder="you@example.com"
+                  autoComplete="tel"
+                  placeholder="+1 555 000 0000"
                   className="h-11 rounded-lg px-3.5 text-sm"
                 />
               </div>
-              {!CHECKOUT_ENABLED && (
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="phone"
-                    className="text-sm font-medium text-foreground"
-                  >
-                    Phone / WhatsApp number
-                  </label>
-                  <Input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    required
-                    placeholder="+1 555 000 0000"
-                    className="h-11 rounded-lg px-3.5 text-sm"
-                  />
-                </div>
-              )}
-              <p className="text-xs text-muted-foreground">
-                Order updates will be sent here.
-              </p>
             </div>
           </section>
 
@@ -329,6 +352,7 @@ export default function CheckoutPage() {
                   id="firstName"
                   name="firstName"
                   required
+                  defaultValue={firstDefault}
                   placeholder="Alex"
                   className="h-11 rounded-lg px-3.5 text-sm"
                 />
@@ -344,6 +368,7 @@ export default function CheckoutPage() {
                   id="lastName"
                   name="lastName"
                   required
+                  defaultValue={lastDefault}
                   placeholder="Rivera"
                   className="h-11 rounded-lg px-3.5 text-sm"
                 />
@@ -525,21 +550,21 @@ export default function CheckoutPage() {
               <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm leading-6 text-muted-foreground">
                 <p className="flex items-center gap-2 font-medium text-foreground">
                   <Lock size={15} />
-                  Order on WhatsApp
+                  Online payment is coming soon
                 </p>
                 <p className="mt-1">
-                  We&apos;re currently taking orders over WhatsApp. Tap the
-                  button to send us your order. We&apos;ll confirm availability
-                  and send payment instructions there. You&apos;re not charged
-                  until you agree, and we never collect card details on this
-                  site. Online checkout is coming soon.
+                  Place your order now and nothing is charged. After you place
+                  it, we&apos;ll reach out on WhatsApp or email to confirm it.{" "}
+                  {PAYMENT_FOLLOWUP} If you have any questions, you can ask us
+                  on WhatsApp. We never collect card details on this site.
                 </p>
                 <TextureButton
                   type="button"
                   className="mt-4 w-full"
-                  onClick={orderOnWhatsApp}
+                  disabled={pending}
+                  onClick={handlePlaceOrder}
                 >
-                  Order on WhatsApp
+                  {pending ? "Placing order..." : "Place order"}
                 </TextureButton>
               </div>
             )}
@@ -623,7 +648,7 @@ export default function CheckoutPage() {
           <p className="mt-5 text-center text-xs text-muted-foreground">
             {CHECKOUT_ENABLED
               ? "Complete your payment in the Payment step."
-              : "Send your order on WhatsApp in the Payment step."}
+              : "Place your order in the Payment step. No payment is taken yet."}
           </p>
 
 
