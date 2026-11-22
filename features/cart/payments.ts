@@ -2,6 +2,8 @@
 
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/require-admin";
+import { phoneSchema, priceCart } from "@/lib/price-cart";
 import { sendEmail } from "@/lib/email";
 import { generateTrackingToken, trackingLink } from "@/lib/tracking";
 import {
@@ -9,61 +11,20 @@ import {
   createPaypalOrder,
   getPaypalOrder,
 } from "@/lib/paypal";
-import {
-  BUSINESS_NAME,
-  CHECKOUT_ENABLED,
-  SHIPPING_FLAT_RATE,
-} from "@/constants/policies";
+import { BUSINESS_NAME, CHECKOUT_ENABLED } from "@/constants/policies";
 import { CONTACT_EMAIL } from "@/constants/contact";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.primeaxus.com";
 
-const itemsSchema = z
-  .array(
-    z.object({
-      productId: z.string().min(1).max(64),
-      size: z.string().max(60).nullable(),
-      qty: z.number().int().min(1).max(50),
-    }),
-  )
-  .min(1)
-  .max(100);
-
 const customerSchema = z.object({
   customerName: z.string().trim().min(2).max(120),
-  customerEmail: z.string().trim().email().max(200),
+  customerPhone: phoneSchema,
   address: z.string().trim().min(8).max(400),
 });
 
-/** Prices the cart from the database. The browser never supplies amounts. */
-async function priceCart(rawItems: unknown) {
-  const items = itemsSchema.parse(rawItems);
-  const products = await prisma.product.findMany({
-    where: { id: { in: items.map((i) => i.productId) }, status: "ACTIVE" },
-  });
-  const byId = new Map(products.map((p) => [p.id, p]));
-  let subtotal = 0;
-  const lines = items.map((item) => {
-    const product = byId.get(item.productId);
-    if (!product)
-      throw new Error("An item in your cart is no longer available");
-    if (product.stock !== null && product.stock < item.qty) {
-      throw new Error(`${product.name} does not have enough stock`);
-    }
-    const price = product.price.toNumber();
-    subtotal += price * item.qty;
-    return { product, item, price };
-  });
-  const shipping = SHIPPING_FLAT_RATE;
-  return {
-    lines,
-    shipping,
-    total: Math.round((subtotal + shipping) * 100) / 100,
-  };
-}
-
 export async function createPaypalCheckout(rawItems: unknown): Promise<string> {
   if (!CHECKOUT_ENABLED) throw new Error("Checkout is not available yet");
+  await requireUser();
   const { lines, total } = await priceCart(rawItems);
   const description = `${BUSINESS_NAME} order: ${lines
     .map((l) => `${l.item.qty}x ${l.product.name}`)
@@ -77,13 +38,14 @@ export async function capturePaypalCheckout(input: {
   items: unknown;
 }): Promise<{ orderId: string }> {
   if (!CHECKOUT_ENABLED) throw new Error("Checkout is not available yet");
+  const session = await requireUser();
   const paypalOrderId = z.string().min(5).max(64).parse(input.paypalOrderId);
   const customer = customerSchema.parse(input.customer);
   const marker = `PayPal ${paypalOrderId}`;
 
   // Idempotency: a retry must not create a second order.
   const existing = await prisma.order.findFirst({
-    where: { paymentMethod: marker },
+    where: { paymentMethod: marker, userId: session.user.id },
   });
   if (existing) return { orderId: existing.id };
 
@@ -107,6 +69,8 @@ export async function capturePaypalCheckout(input: {
     const created = await tx.order.create({
       data: {
         ...customer,
+        customerEmail: session.user.email,
+        userId: session.user.id,
         paymentMethod: marker,
         trackingToken: generateTrackingToken(),
         status: "PAID",
@@ -150,12 +114,14 @@ export async function capturePaypalCheckout(input: {
     `Total paid: $${total.toFixed(2)}`,
     "",
     `Shipping to: ${customer.address}`,
+    `Phone: ${customer.customerPhone}`,
+    `Account: ${session.user.email}`,
     "",
     `Questions? Reply to this email or write to ${CONTACT_EMAIL}.`,
     `- ${BUSINESS_NAME}`,
   ].join("\n");
   await sendEmail(
-    customer.customerEmail,
+    session.user.email,
     `Your ${BUSINESS_NAME} order ${ref}`,
     body,
   );

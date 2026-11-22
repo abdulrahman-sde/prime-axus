@@ -79,6 +79,7 @@ model Order {
   shippedAt       DateTime?
   deliveredAt     DateTime?
   trackingToken   String?     @unique
+  checkoutKey     String?     @unique
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
   items           OrderItem[]

@@ -74,9 +74,40 @@ export async function updateOrderStatus(
     data.deliveredAt = null;
   }
 
-  const updated = await prisma.order.update({
-    where: { id: input.id },
-    data,
+  const wasCancelled = existing.status === "CANCELLED";
+  const willCancel = input.status === "CANCELLED";
+
+  // Stock is reserved when an order is placed, so cancelling gives it back and
+  // un-cancelling takes it again (and fails if there is not enough left).
+  const updated = await prisma.$transaction(async (tx) => {
+    if (wasCancelled !== willCancel) {
+      const items = await tx.orderItem.findMany({
+        where: { orderId: input.id },
+      });
+      for (const item of items) {
+        if (willCancel) {
+          await tx.product.updateMany({
+            where: { id: item.productId, stock: { not: null } },
+            data: { stock: { increment: item.quantity } },
+          });
+        } else {
+          const product = await tx.product.findUnique({
+            where: { id: item.productId },
+          });
+          if (!product) throw new Error(`Product missing for ${item.name}`);
+          if (product.stock !== null) {
+            const res = await tx.product.updateMany({
+              where: { id: item.productId, stock: { gte: item.quantity } },
+              data: { stock: { decrement: item.quantity } },
+            });
+            if (res.count === 0) {
+              throw new Error(`Not enough stock to reopen: ${item.name}`);
+            }
+          }
+        }
+      }
+    }
+    return tx.order.update({ where: { id: input.id }, data });
   });
 
   // Email the customer once, when the order first becomes shipped or the
