@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   CHECKOUT_ENABLED,
+  PAYMENT_FOLLOWUP,
   REFUND_TIME,
   RETURN_WINDOW_DAYS,
   SHIPPING_FLAT_RATE,
@@ -23,7 +24,7 @@ const FAQS = [
     q: "How do I pay?",
     a: CHECKOUT_ENABLED
       ? "You pay online at checkout through our payment provider. We never see or store your card details."
-      : "Add items to your cart and send your order to us on WhatsApp. We confirm stock and your total, then send an invoice with payment instructions, such as a bank transfer. Nothing ships until payment is received, and you get a tracking number once it does. Online checkout is coming soon.",
+      : `Create an account, add items to your cart and place your order. Nothing is charged at that point. ${PAYMENT_FOLLOWUP} Nothing ships until payment is received, and you get a tracking number once it does. Online payment is coming soon.`,
   },
   {
     q: "Where do you ship?",

@@ -6,6 +6,7 @@ import {
   BUSINESS_LOCATION,
   BUSINESS_NAME,
   CHECKOUT_ENABLED,
+  PAYMENT_FOLLOWUP,
 } from "@/constants/policies";
 import { CONTACT_EMAIL } from "@/constants/contact";
 
@@ -25,6 +26,15 @@ export default function TermsPage() {
         </p>
       </section>
       <section>
+        <h2>Your account</h2>
+        <p>
+          You need an account to place an order. Keep your sign-in details
+          private and give us accurate information. You are responsible for
+          activity under your account, and you can ask us to delete it at any
+          time.
+        </p>
+      </section>
+      <section>
         <h2>Orders and acceptance</h2>
         <p>
           Placing an order is an offer to buy. We accept it when we confirm
@@ -39,7 +49,7 @@ export default function TermsPage() {
           Prices are in US dollars and are shown at checkout together with
           shipping. {CHECKOUT_ENABLED
             ? "Payment is taken online at checkout through our payment provider."
-            : "Orders are currently placed through WhatsApp or email. We confirm availability and the total, then send you payment instructions. Your order is not final until you have paid and we have confirmed it. Online checkout is coming soon."}{" "}
+            : `Orders are placed from a customer account. Placing an order does not charge you: we contact you on WhatsApp or email to confirm availability and the total, then send you an invoice and payment details. ${PAYMENT_FOLLOWUP} Your order is not final until you have paid and we have confirmed it. Online payment is coming soon.`}{" "}
           We aim for accurate product information and prices, but errors can
           occur.
         </p>

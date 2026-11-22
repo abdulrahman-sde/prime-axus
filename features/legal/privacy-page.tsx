@@ -16,8 +16,14 @@ export default function PrivacyPage() {
         <h2>Information we collect</h2>
         <ul>
           <li>
-            <strong>Order details:</strong> your name, email address, delivery
-            address and the items you order.
+            <strong>Account details:</strong> your name, email address and a
+            password, which we store only as a one-way hash. If you sign in
+            with Google, we receive your name and email from Google. Your
+            account keeps your order history.
+          </li>
+          <li>
+            <strong>Order details:</strong> your name, email address, phone or
+            WhatsApp number, delivery address and the items you order.
           </li>
           <li>
             <strong>Contact messages:</strong> information you send through our
@@ -32,7 +38,8 @@ export default function PrivacyPage() {
           We do not collect or store payment card numbers on this site.
           Payments are handled outside the site: through a third-party payment
           provider such as PayPal when online checkout is available, or
-          arranged with you directly when you order through WhatsApp or email.
+          arranged with you directly by WhatsApp or email after you place an
+          order.
           Messages you send us on WhatsApp are also subject to WhatsApp&apos;s
           own privacy policy.
         </p>
@@ -52,7 +59,7 @@ export default function PrivacyPage() {
         <p>
           We share information only with service providers who help us run the
           store, such as hosting, database, image hosting, form handling and
-          delivery carriers, and only as needed to provide those services. We
+          delivery carriers (and Google, if you choose to sign in with it), and only as needed to provide those services. We
           may also disclose information when the law requires it.
         </p>
       </section>
@@ -60,7 +67,7 @@ export default function PrivacyPage() {
         <h2>Cookies</h2>
         <p>
           We use only essential cookies and local storage, for example to keep
-          your shopping cart and to sign in staff. We do not use advertising
+          your shopping cart and to keep you signed in to your account. We do not use advertising
           cookies.
         </p>
       </section>

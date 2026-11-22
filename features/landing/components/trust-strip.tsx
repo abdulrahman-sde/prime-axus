@@ -13,10 +13,10 @@ const FEATURES = [
   },
   {
     icon: ShieldCheck,
-    title: CHECKOUT_ENABLED ? "Secure payments" : "Order on WhatsApp",
+    title: CHECKOUT_ENABLED ? "Secure payments" : "Every order confirmed",
     description: CHECKOUT_ENABLED
       ? "Card details are never stored by us"
-      : "We confirm every order personally",
+      : "We contact you to confirm and arrange payment",
   },
   {
     icon: RotateLeft,

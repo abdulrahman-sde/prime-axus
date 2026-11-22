@@ -45,7 +45,7 @@ const HERO_POINTS = [
     : `$${SHIPPING_FLAT_RATE} ${SHIPPING_REGION} shipping`,
   `${RETURN_WINDOW_DAYS}-day returns`,
   "Support replies in 1 business day",
-  CHECKOUT_ENABLED ? "Secure online checkout" : "Order easily on WhatsApp",
+  CHECKOUT_ENABLED ? "Secure online checkout" : "Easy ordering, we confirm every order",
 ];
 
 function categoryHref(name: string) {

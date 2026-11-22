@@ -6,11 +6,12 @@ export const BUSINESS_LOCATION = "Austin, Texas, USA";
 // Payment processors expect the legal entity and address to match your records.
 export const BUSINESS_LEGAL_NAME = "Prime Axis Trading LLC";
 export const BUSINESS_ADDRESS = "5900 Balcones Drive, STE 100, Austin, TX 78731, USA";
-export const POLICY_LAST_UPDATED = "November 14, 2026";
+export const POLICY_LAST_UPDATED = "November 22, 2026";
 
 // Online card/PayPal checkout turns on automatically once the PayPal client id
 // is configured (NEXT_PUBLIC_PAYPAL_CLIENT_ID). Until then orders are placed
-// through WhatsApp and payment is arranged when we confirm the order.
+// customers place an order with an account and we arrange payment with them
+// when we confirm it.
 export const CHECKOUT_ENABLED = Boolean(process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID);
 
 // What customers are told happens after they place an order while online

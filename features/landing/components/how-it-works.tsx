@@ -3,15 +3,15 @@ import { CHECKOUT_ENABLED, SHIPPING_PROCESSING } from "@/constants/policies";
 const STEPS = CHECKOUT_ENABLED
   ? [
       { title: "Pick your products", description: "Browse the catalog and add what you need to your cart." },
-      { title: "Check out online", description: "Enter your delivery details and pay securely through our payment provider." },
+      { title: "Check out online", description: "Sign in, enter your delivery details and pay securely through our payment provider." },
       { title: "We pack and ship", description: `Your order ships within ${SHIPPING_PROCESSING}.` },
-      { title: "Track your delivery", description: "We email your carrier and tracking number when it ships, and you can check status on our Track Your Order page." },
+      { title: "Track your delivery", description: "We email your carrier and tracking number when it ships, and you can follow every order under My Orders." },
     ]
   : [
-      { title: "Pick your products", description: "Browse the catalog and add what you need to your cart." },
-      { title: "Send your order on WhatsApp", description: "Enter your delivery details at checkout and send us the prefilled message." },
-      { title: "We confirm and invoice you", description: "We check stock, confirm your total and delivery address, then send an invoice with payment instructions, such as a bank transfer." },
-      { title: "We ship it", description: `Once paid, your order ships within ${SHIPPING_PROCESSING}, and we send you the carrier tracking number.` },
+      { title: "Create an account", description: "Sign up in a minute, add products to your cart and place your order. Nothing is charged yet." },
+      { title: "We contact you", description: "We reach out on WhatsApp or email to confirm your order, then send an invoice with payment details." },
+      { title: "We ship it", description: `Once paid, your order ships within ${SHIPPING_PROCESSING}.` },
+      { title: "Track it in My Orders", description: "Follow your order status and carrier tracking number in your account." },
     ];
 
 export default function HowItWorks() {
