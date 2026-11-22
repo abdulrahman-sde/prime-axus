@@ -117,7 +117,7 @@ export async function capturePaypalCheckout(input: {
     `Phone: ${customer.customerPhone}`,
     `Account: ${session.user.email}`,
     "",
-    `Questions? Reply to this email or write to ${CONTACT_EMAIL}.`,
+    `Questions? Message us on WhatsApp or write to ${CONTACT_EMAIL}.`,
     `- ${BUSINESS_NAME}`,
   ].join("\n");
   await sendEmail(
