@@ -14,6 +14,7 @@ export async function GET() {
     `- ${siteUrl}/contact`,
     `- ${siteUrl}/shipping-policy`,
     `- ${siteUrl}/return-policy`,
+    `- ${siteUrl}/track-order`,
     `- ${siteUrl}/privacy`,
     `- ${siteUrl}/terms`,
     "",

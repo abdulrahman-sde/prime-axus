@@ -26,6 +26,7 @@ import {
 } from "reicon-react";
 import { cn, formatPrice } from "@/lib/utils";
 import { updateOrderStatus } from "@/features/orders/actions";
+import { CARRIERS } from "@/lib/tracking";
 
 const PAGE_SIZE = 10;
 
@@ -48,6 +49,9 @@ export interface DashboardOrder {
   status: string;
   paymentMethod: string;
   address: string;
+  trackingCarrier: string | null;
+  trackingNumber: string | null;
+  trackingUrl: string | null;
 }
 
 const STATUS_OPTIONS = [
@@ -81,6 +85,8 @@ export default function OrdersPage({
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftStatus, setDraftStatus] = useState<string>("");
+  const [draftCarrier, setDraftCarrier] = useState<string>("USPS");
+  const [draftTracking, setDraftTracking] = useState<string>("");
   const [detailOrder, setDetailOrder] = useState<DashboardOrder | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -107,7 +113,10 @@ export default function OrdersPage({
     const toastId = toast.loading("Updating status...");
     startTransition(async () => {
       try {
-        await updateOrderStatus(id, draftStatus);
+        await updateOrderStatus(id, draftStatus, {
+          carrier: draftCarrier,
+          trackingNumber: draftTracking,
+        });
         setEditingId(null);
         router.refresh();
         toast.success("Status updated", { id: toastId });
@@ -120,6 +129,8 @@ export default function OrdersPage({
   function startEdit(order: DashboardOrder) {
     setEditingId(order.id);
     setDraftStatus(order.status.toUpperCase());
+    setDraftCarrier(order.trackingCarrier ?? "USPS");
+    setDraftTracking(order.trackingNumber ?? "");
   }
 
   return (
@@ -321,18 +332,50 @@ export default function OrdersPage({
                           </td>
                           <td className="px-6 py-4">
                             {isEditing ? (
-                              <select
-                                value={draftStatus}
-                                onChange={(e) => setDraftStatus(e.target.value)}
-                                autoFocus
-                                className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground outline-none transition-colors focus:border-primary"
-                              >
-                                {STATUS_OPTIONS.map((opt) => (
-                                  <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                  </option>
-                                ))}
-                              </select>
+                              <div className="flex flex-col gap-2">
+                                <select
+                                  value={draftStatus}
+                                  onChange={(e) =>
+                                    setDraftStatus(e.target.value)
+                                  }
+                                  autoFocus
+                                  className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground outline-none transition-colors focus:border-primary"
+                                >
+                                  {STATUS_OPTIONS.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                      {opt.label}
+                                    </option>
+                                  ))}
+                                </select>
+                                {draftStatus === "SHIPPED" && (
+                                  <>
+                                    <select
+                                      value={draftCarrier}
+                                      onChange={(e) =>
+                                        setDraftCarrier(e.target.value)
+                                      }
+                                      aria-label="Carrier"
+                                      className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
+                                    >
+                                      {CARRIERS.map((c) => (
+                                        <option key={c} value={c}>
+                                          {c}
+                                        </option>
+                                      ))}
+                                    </select>
+                                    <input
+                                      value={draftTracking}
+                                      onChange={(e) =>
+                                        setDraftTracking(e.target.value)
+                                      }
+                                      placeholder="Tracking number"
+                                      aria-label="Tracking number"
+                                      maxLength={40}
+                                      className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
+                                    />
+                                  </>
+                                )}
+                              </div>
                             ) : (
                               <span
                                 className={`px-2 py-0.5 rounded-full text-xs font-medium ${
@@ -449,6 +492,15 @@ export default function OrdersPage({
                       {detailOrder.status}
                     </span>
                   </div>
+                  {detailOrder.trackingNumber && (
+                    <div className="col-span-2">
+                      <p className="text-xs text-muted-foreground">Tracking</p>
+                      <p className="mt-0.5 text-foreground">
+                        {detailOrder.trackingCarrier} ·{" "}
+                        {detailOrder.trackingNumber}
+                      </p>
+                    </div>
+                  )}
                   <div className="col-span-2">
                     <p className="text-xs text-muted-foreground">
                       Shipping address

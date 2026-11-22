@@ -15,6 +15,8 @@ import {
 } from "@/constants/policies";
 import { CONTACT_EMAIL } from "@/constants/contact";
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.primeaxus.com";
+
 const itemsSchema = z
   .array(
     z.object({
@@ -131,7 +133,8 @@ export async function capturePaypalCheckout(input: {
   const body = [
     `Thanks for your order, ${customer.customerName}!`,
     "",
-    `Order reference: ${ref}`,
+    `Order number: ${ref}`,
+    `Track your order any time at ${siteUrl}/track-order (use this order number and your email).`,
     ...lines.map(
       (l) =>
         `- ${l.item.qty} x ${l.product.name}: $${(l.price * l.item.qty).toFixed(2)}`,

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import LegalPage from "./legal-page";
 import {
   BUSINESS_NAME,
@@ -39,17 +40,27 @@ export default function ShippingPage() {
       <section>
         <h2>Delivery time</h2>
         <p>
-          Once dispatched, standard delivery takes {SHIPPING_TRANSIT}. These
-          are estimates, not guarantees. Delays can occur because of carrier
-          issues, weather or peak seasons.
+          Once dispatched, standard delivery takes {SHIPPING_TRANSIT}. These are
+          estimates, not guarantees. Delays can occur because of carrier issues,
+          weather or peak seasons.
         </p>
       </section>
       <section>
         <h2>Order confirmation and tracking</h2>
         <p>
           You will receive an order confirmation at the email address you
-          provide at checkout. If you have not received it, check your spam
-          folder or contact us.
+          provide at checkout. Once your order ships, we send you the carrier
+          and tracking number.
+          {CHECKOUT_ENABLED && (
+            <>
+              {" "}
+              You can also check your order status any time on our{" "}
+              <Link href="/track-order">Track Your Order</Link> page using your
+              order number and email.
+            </>
+          )}{" "}
+          If you have not received an email, check your spam folder or contact
+          us.
         </p>
       </section>
       <section>

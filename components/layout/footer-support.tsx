@@ -6,6 +6,7 @@ const linkClass =
 const links = [
   { label: "About Us", href: "/about" },
   { label: "Help Center", href: "/contact" },
+  { label: "Track Your Order", href: "/track-order" },
   { label: "Shipping & Delivery", href: "/shipping-policy" },
   { label: "Returns & Refunds", href: "/return-policy" },
   { label: "Contact Us", href: "/contact" },

@@ -63,6 +63,9 @@ export default async function OrdersRoute() {
         status: STATUS_LABEL[order.status],
         paymentMethod: order.paymentMethod,
         address: order.address,
+        trackingCarrier: order.trackingCarrier,
+        trackingNumber: order.trackingNumber,
+        trackingUrl: order.trackingUrl,
       }))}
     />
   );
