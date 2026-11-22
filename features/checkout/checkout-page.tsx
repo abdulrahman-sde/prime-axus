@@ -22,6 +22,7 @@ import {
   SHIPPING_TRANSIT,
 } from "@/constants/policies";
 import { cn, formatPrice } from "@/lib/utils";
+import { CONTACT_WHATSAPP_HREF } from "@/constants/contact";
 import {
   CheckCircle,
   ChevronLeft,
@@ -117,6 +118,41 @@ export default function CheckoutPage() {
       customerEmail: v("email"),
       address: `${v("address")}, ${v("city")}, ${v("zip")}, ${v("country")}`,
     };
+  }
+
+  function orderOnWhatsApp() {
+    const form = document.getElementById("checkout-form") as HTMLFormElement;
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    const f = new FormData(form);
+    const v = (k: string) => String(f.get(k) ?? "").trim();
+    const lines = cartRows.map(
+      (item) =>
+        `- ${item.name}${item.size ? ` (Size ${item.size})` : ""} x${item.qty} @ ${formatPrice(item.price)} = ${formatPrice(item.price * item.qty)}`,
+    );
+    const message = [
+      "Hi Prime Axus, I'd like to place an order:",
+      "",
+      ...lines,
+      "",
+      `Subtotal: ${formatPrice(subtotal)}`,
+      `Shipping: ${shipping === 0 ? "Free" : formatPrice(shipping)}`,
+      `Total: ${formatPrice(total)}`,
+      "",
+      `Name: ${v("firstName")} ${v("lastName")}`,
+      `Phone: ${v("phone") || "-"}`,
+      `Email: ${v("email")}`,
+      `Address: ${v("address")}, ${v("city")}, ${v("zip")}, ${v("country")}`,
+      "",
+      "Please confirm availability and send payment instructions.",
+    ].join("\n");
+    window.open(
+      `${CONTACT_WHATSAPP_HREF}?text=${encodeURIComponent(message)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
   }
 
   const cartItems = items.map((item) => ({
@@ -224,7 +260,9 @@ export default function CheckoutPage() {
           Checkout
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Secure checkout — your details stay encrypted end to end.
+          {CHECKOUT_ENABLED
+            ? "Secure checkout — your details are sent over an encrypted connection."
+            : "Place your order through WhatsApp. We confirm availability and arrange payment with you."}
         </p>
       </div>
 
@@ -253,8 +291,26 @@ export default function CheckoutPage() {
                   className="h-11 rounded-lg px-3.5 text-sm"
                 />
               </div>
+              {!CHECKOUT_ENABLED && (
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="phone"
+                    className="text-sm font-medium text-foreground"
+                  >
+                    Phone / WhatsApp number
+                  </label>
+                  <Input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    required
+                    placeholder="+1 555 000 0000"
+                    className="h-11 rounded-lg px-3.5 text-sm"
+                  />
+                </div>
+              )}
               <p className="text-xs text-muted-foreground">
-                Order updates and your digital receipt will be sent here.
+                Order updates will be sent here.
               </p>
             </div>
           </section>
@@ -469,19 +525,22 @@ export default function CheckoutPage() {
               <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm leading-6 text-muted-foreground">
                 <p className="flex items-center gap-2 font-medium text-foreground">
                   <Lock size={15} />
-                  Online checkout is opening soon
+                  Order on WhatsApp
                 </p>
                 <p className="mt-1">
-                  We&apos;re finishing secure online payments. To order in the
-                  meantime, please{" "}
-                  <Link
-                    href="/contact"
-                    className="font-medium text-foreground underline underline-offset-2"
-                  >
-                    contact us
-                  </Link>
-                  .
+                  We&apos;re currently taking orders over WhatsApp. Tap the
+                  button to send us your order. We&apos;ll confirm availability
+                  and send payment instructions there. You&apos;re not charged
+                  until you agree, and we never collect card details on this
+                  site. Online checkout is coming soon.
                 </p>
+                <TextureButton
+                  type="button"
+                  className="mt-4 w-full"
+                  onClick={orderOnWhatsApp}
+                >
+                  Order on WhatsApp
+                </TextureButton>
               </div>
             )}
           </section>
@@ -562,7 +621,9 @@ export default function CheckoutPage() {
           </div>
 
           <p className="mt-5 text-center text-xs text-muted-foreground">
-            Complete your payment in the Payment step.
+            {CHECKOUT_ENABLED
+              ? "Complete your payment in the Payment step."
+              : "Send your order on WhatsApp in the Payment step."}
           </p>
 
 

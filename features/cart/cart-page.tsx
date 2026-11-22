@@ -9,6 +9,7 @@ import type { StoreProduct } from "@/types";
 import { TextureButton } from "@/components/ui/texture-button";
 import Skeleton from "@/components/shared/skeleton";
 import { cn, formatPrice } from "@/lib/utils";
+import { CHECKOUT_ENABLED } from "@/constants/policies";
 import {
   ChevronLeft,
   Lock,
@@ -274,7 +275,9 @@ export default function CartPage() {
 
               <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                 <Lock size={13} />
-                Secure checkout — you won&apos;t be charged yet
+                {CHECKOUT_ENABLED
+                  ? "Secure checkout — you won't be charged yet"
+                  : "Order via WhatsApp — you won't be charged yet"}
               </p>
             </aside>
           </div>

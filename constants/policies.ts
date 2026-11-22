@@ -8,8 +8,9 @@ export const BUSINESS_LEGAL_NAME = "Prime Axis Trading LLC";
 export const BUSINESS_ADDRESS = "5900 Balcones Drive, STE 100, Austin, TX 78731, USA";
 export const POLICY_LAST_UPDATED = "November 14, 2026";
 
-// Orders are paid online only. Checkout turns on automatically once the
-// PayPal client id is configured (NEXT_PUBLIC_PAYPAL_CLIENT_ID).
+// Online card/PayPal checkout turns on automatically once the PayPal client id
+// is configured (NEXT_PUBLIC_PAYPAL_CLIENT_ID). Until then orders are placed
+// through WhatsApp and payment is arranged when we confirm the order.
 export const CHECKOUT_ENABLED = Boolean(process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID);
 
 export const SHIPPING_FLAT_RATE = 0; // free standard shipping on every order

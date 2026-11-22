@@ -50,7 +50,7 @@ export default function ReturnPage() {
         <p>
           After we receive and inspect your return, we will email you the
           result. Approved refunds are issued within {REFUND_TIME}, to the
-          original payment method.
+          payment method you used.
         </p>
       </section>
       <section>

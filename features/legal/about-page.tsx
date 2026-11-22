@@ -47,8 +47,8 @@ export default function AboutPage() {
             window. See our <Link href="/return-policy">Return Policy</Link>.
           </li>
           <li>
-            <strong>Real support.</strong> Real people answer your email and
-            phone calls.
+            <strong>Real support.</strong> Real people answer your email,
+            phone calls and WhatsApp messages.
           </li>
         </ul>
       </section>

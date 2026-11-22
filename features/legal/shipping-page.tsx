@@ -5,6 +5,7 @@ import {
   SHIPPING_PROCESSING,
   SHIPPING_REGION,
   SHIPPING_TRANSIT,
+  CHECKOUT_ENABLED,
 } from "@/constants/policies";
 import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY } from "@/constants/contact";
 
@@ -54,9 +55,9 @@ export default function ShippingPage() {
       <section>
         <h2>Payment</h2>
         <p>
-          Orders are paid online at checkout through our payment provider. You
-          are charged when you place the order, and we never store your card
-          details.
+          {CHECKOUT_ENABLED
+            ? "Orders are paid online at checkout through our payment provider. You are charged when you place the order, and we never store your card details."
+            : "Orders are currently confirmed over WhatsApp or email. We confirm availability, then send you payment instructions. We ship once payment is received, and we never collect or store your card details on this site."}
         </p>
       </section>
       <section>

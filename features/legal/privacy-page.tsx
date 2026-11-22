@@ -29,9 +29,12 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          We do not store payment card numbers. Payments are handled by a
-          third-party payment provider such as PayPal, which processes your
-          payment details under its own privacy policy.
+          We do not collect or store payment card numbers on this site.
+          Payments are handled outside the site: through a third-party payment
+          provider such as PayPal when online checkout is available, or
+          arranged with you directly when you order through WhatsApp or email.
+          Messages you send us on WhatsApp are also subject to WhatsApp&apos;s
+          own privacy policy.
         </p>
       </section>
       <section>

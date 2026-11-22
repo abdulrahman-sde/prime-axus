@@ -5,6 +5,7 @@ import {
   BUSINESS_LEGAL_NAME,
   BUSINESS_LOCATION,
   BUSINESS_NAME,
+  CHECKOUT_ENABLED,
 } from "@/constants/policies";
 import { CONTACT_EMAIL } from "@/constants/contact";
 
@@ -36,9 +37,11 @@ export default function TermsPage() {
         <h2>Prices and payment</h2>
         <p>
           Prices are in US dollars and are shown at checkout together with
-          shipping. Payment is taken online at checkout through our payment
-          provider. We aim for
-          accurate product information and prices, but errors can occur.
+          shipping. {CHECKOUT_ENABLED
+            ? "Payment is taken online at checkout through our payment provider."
+            : "Orders are currently placed through WhatsApp or email. We confirm availability and the total, then send you payment instructions. Your order is not final until you have paid and we have confirmed it. Online checkout is coming soon."}{" "}
+          We aim for accurate product information and prices, but errors can
+          occur.
         </p>
       </section>
       <section>
