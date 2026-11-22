@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/require-admin";
 import { phoneSchema, priceCart } from "@/lib/price-cart";
 import { sendEmail } from "@/lib/email";
+import { renderEmail } from "@/lib/email-template";
 import { generateTrackingToken, trackingLink } from "@/lib/tracking";
 import {
   capturePaypalOrderById,
@@ -120,15 +121,67 @@ export async function capturePaypalCheckout(input: {
     `Questions? Message us on WhatsApp or write to ${CONTACT_EMAIL}.`,
     `- ${BUSINESS_NAME}`,
   ].join("\n");
+  const paidItems = lines.map((l) => ({
+    name: l.product.name,
+    meta: `Qty ${l.item.qty}`,
+    amount: `$${(l.price * l.item.qty).toFixed(2)}`,
+    image: l.product.image,
+  }));
+  const paidTotals = [
+    {
+      label: "Shipping",
+      value: shipping === 0 ? "Free" : `$${shipping.toFixed(2)}`,
+    },
+    { label: "Total paid", value: `$${total.toFixed(2)}`, strong: true },
+  ];
+  const paidStatusUrl = order.trackingToken
+    ? trackingLink(siteUrl, order.trackingToken)
+    : `${siteUrl}/track-order`;
   await sendEmail(
     session.user.email,
     `Your ${BUSINESS_NAME} order ${ref}`,
     body,
+    renderEmail(
+      {
+        preheader: `Order ${ref} is confirmed.`,
+        heading: "Thanks for your order",
+        paragraphs: [
+          `Hi ${customer.customerName}, your payment was received and your order is confirmed. We'll email you a tracking number when it ships.`,
+        ],
+        details: [{ label: "Order number", value: ref }],
+        items: paidItems,
+        totals: paidTotals,
+        button: { label: "Track your order", url: paidStatusUrl },
+        footnote: `Shipping to: ${customer.address}. Questions? Message us on WhatsApp or write to ${CONTACT_EMAIL}.`,
+      },
+      siteUrl,
+    ),
   );
   await sendEmail(
     CONTACT_EMAIL,
     `New paid order ${ref} ($${total.toFixed(2)})`,
     body,
+    renderEmail(
+      {
+        preheader: `Paid order ${ref}`,
+        heading: "New paid order",
+        paragraphs: [
+          `${customer.customerName} (${session.user.email}) paid for an order.`,
+        ],
+        details: [
+          { label: "Order number", value: ref },
+          { label: "Phone", value: customer.customerPhone },
+          { label: "Ship to", value: customer.address },
+        ],
+        items: paidItems,
+        totals: paidTotals,
+        button: {
+          label: "Open in dashboard",
+          url: `${siteUrl}/dashboard/orders`,
+        },
+      },
+      siteUrl,
+    ),
   );
 
   return { orderId: order.id };

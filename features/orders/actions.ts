@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
 import { sendEmail } from "@/lib/email";
+import { renderEmail } from "@/lib/email-template";
 import {
   CARRIERS,
   TRACKING_NUMBER_RE,
@@ -161,6 +162,30 @@ export async function updateOrderStatus(
           `${hello} your order ${ref} has been cancelled. If you already paid, we'll refund it to the original payment method. Questions? We're happy to help.`,
         ];
     }
+    const statusUrl = trackingLink(siteUrl, token);
+    const heading =
+      updated.status === "PAID"
+        ? "Your order is confirmed"
+        : updated.status === "SHIPPED"
+          ? "Your order has shipped"
+          : updated.status === "DELIVERED"
+            ? "Your order was delivered"
+            : "Your order was cancelled";
+    const paragraph =
+      updated.status === "PAID"
+        ? `${hello} your order is confirmed and payment is received. We're packing it now and will email you the tracking number when it ships.`
+        : updated.status === "SHIPPED"
+          ? `${hello} good news, your order is on its way.`
+          : updated.status === "DELIVERED"
+            ? `${hello} your order is marked as delivered. If anything is wrong, tell us within the return window and we'll help.`
+            : `${hello} your order has been cancelled. If you already paid, we'll refund it to the original payment method.`;
+    const shippedDetails =
+      updated.status === "SHIPPED"
+        ? [
+            { label: "Carrier", value: updated.trackingCarrier ?? "" },
+            { label: "Tracking number", value: updated.trackingNumber ?? "" },
+          ]
+        : [];
     await sendEmail(
       updated.customerEmail,
       subject,
@@ -172,6 +197,23 @@ export async function updateOrderStatus(
         `Questions? Message us on WhatsApp or write to ${CONTACT_EMAIL}.`,
         `- ${BUSINESS_NAME}`,
       ].join("\n"),
+      renderEmail(
+        {
+          preheader: subject,
+          heading,
+          paragraphs: [paragraph],
+          details: [{ label: "Order number", value: ref }, ...shippedDetails],
+          button:
+            updated.status === "SHIPPED" && updated.trackingUrl
+              ? { label: "Track your package", url: updated.trackingUrl }
+              : { label: "View order status", url: statusUrl },
+          footnote:
+            updated.status === "SHIPPED" && updated.trackingUrl
+              ? `You can also check your order any time: ${statusUrl}`
+              : `Questions? Message us on WhatsApp or write to ${CONTACT_EMAIL}.`,
+        },
+        siteUrl,
+      ),
     );
   }
 }

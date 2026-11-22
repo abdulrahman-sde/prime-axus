@@ -3,6 +3,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { emailOTP } from "better-auth/plugins";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
+import { renderEmail } from "@/lib/email-template";
 import { BUSINESS_NAME } from "@/constants/policies";
 
 /** Feature flags derived from env. Safe to import on the server only. */
@@ -92,6 +93,19 @@ export const auth = betterAuth({
               email,
               `Your ${BUSINESS_NAME} sign-in code`,
               `Your sign-in code is ${otp}. It expires in 10 minutes. If you did not ask for it, you can ignore this email.`,
+              renderEmail(
+                {
+                  preheader: `Your sign-in code is ${otp}`,
+                  heading: "Sign in to Prime Axus",
+                  paragraphs: [
+                    "Enter this code in the window where you started signing in:",
+                  ],
+                  code: otp,
+                  footnote:
+                    "The code expires in 10 minutes. If you did not ask for it, you can ignore this email.",
+                },
+                process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.primeaxus.com",
+              ),
             );
           },
         }),

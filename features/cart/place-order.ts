@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/require-admin";
 import { phoneSchema, priceCart } from "@/lib/price-cart";
 import { sendEmail } from "@/lib/email";
+import { renderEmail } from "@/lib/email-template";
 import { generateTrackingToken, orderRef, trackingLink } from "@/lib/tracking";
 import { BUSINESS_NAME } from "@/constants/policies";
 import { CONTACT_EMAIL } from "@/constants/contact";
@@ -99,6 +100,26 @@ export async function placeOrder(input: {
     `Phone / WhatsApp: ${customer.customerPhone}`,
   ];
 
+  const emailItems = lines.map((l) => ({
+    name: l.product.name,
+    meta: `Qty ${l.item.qty}${l.item.size ? ` · ${l.item.size}` : ""}`,
+    amount: `$${(l.price * l.item.qty).toFixed(2)}`,
+    image: l.product.image,
+  }));
+  const emailTotals = [
+    {
+      label: "Subtotal",
+      value: `$${(total - shipping).toFixed(2)}`,
+    },
+    {
+      label: "Shipping",
+      value: shipping === 0 ? "Free" : `$${shipping.toFixed(2)}`,
+    },
+    { label: "Total", value: `$${total.toFixed(2)}`, strong: true },
+  ];
+  const statusUrl = order.trackingToken
+    ? trackingLink(siteUrl, order.trackingToken)
+    : `${siteUrl}/account/orders`;
   await sendEmail(
     session.user.email,
     `We received your ${BUSINESS_NAME} order ${ref}`,
@@ -116,6 +137,24 @@ export async function placeOrder(input: {
       `Questions? Message us on WhatsApp or write to ${CONTACT_EMAIL}.`,
       `- ${BUSINESS_NAME}`,
     ].join("\n"),
+    renderEmail(
+      {
+        preheader: `Order ${ref} received. Nothing has been charged.`,
+        heading: "Thanks for your order",
+        paragraphs: [
+          `Hi ${customer.customerName}, we received your order. We'll reach out on WhatsApp or email shortly to confirm it and arrange payment. Nothing has been charged.`,
+        ],
+        details: [
+          { label: "Order number", value: ref },
+          { label: "Phone / WhatsApp", value: customer.customerPhone },
+        ],
+        items: emailItems,
+        totals: emailTotals,
+        button: { label: "View order status", url: statusUrl },
+        footnote: `Shipping to: ${customer.address}. Questions? Message us on WhatsApp or write to ${CONTACT_EMAIL}.`,
+      },
+      siteUrl,
+    ),
   );
   await sendEmail(
     CONTACT_EMAIL,
@@ -127,6 +166,27 @@ export async function placeOrder(input: {
       "",
       `Manage it in the dashboard: ${siteUrl}/dashboard/orders`,
     ].join("\n"),
+    renderEmail(
+      {
+        preheader: `${customer.customerName} placed order ${ref}`,
+        heading: "New order awaiting payment",
+        paragraphs: [
+          `${customer.customerName} (${session.user.email}) placed an order. Contact them to confirm it and send payment details.`,
+        ],
+        details: [
+          { label: "Order number", value: ref },
+          { label: "Phone / WhatsApp", value: customer.customerPhone },
+          { label: "Ship to", value: customer.address },
+        ],
+        items: emailItems,
+        totals: emailTotals,
+        button: {
+          label: "Open in dashboard",
+          url: `${siteUrl}/dashboard/orders`,
+        },
+      },
+      siteUrl,
+    ),
   );
 
   return { orderId: order.id, ref };

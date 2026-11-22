@@ -1,6 +1,11 @@
 // Best-effort transactional email through Resend's REST API. Does nothing unless
 // RESEND_API_KEY and EMAIL_FROM are set, and never blocks or fails an order.
-export async function sendEmail(to: string, subject: string, text: string) {
+export async function sendEmail(
+  to: string,
+  subject: string,
+  text: string,
+  html?: string,
+) {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!key || !from) return;
@@ -11,7 +16,7 @@ export async function sendEmail(to: string, subject: string, text: string) {
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ from, to, subject, text }),
+      body: JSON.stringify({ from, to, subject, text, ...(html ? { html } : {}) }),
     });
   } catch {
     // ignore: email must never break checkout
