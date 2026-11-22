@@ -90,6 +90,9 @@ export default function Footer() {
           <Link className="hover:underline" href="/sitemap.xml">
             Sitemap
           </Link>
+          <Link className="hover:underline" href="/login" rel="nofollow">
+            Staff
+          </Link>
         </div>
       </div>
     </footer>
