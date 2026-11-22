@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import BrandLogo from "@/components/shared/brand-logo";
+import {
+  EMAIL_CODE_LOGIN_ENABLED,
+  GOOGLE_LOGIN_ENABLED,
+} from "@/lib/auth";
 import { CustomerAuthForm } from "@/features/auth/components/customer-auth-form";
 
 export const metadata: Metadata = {
@@ -25,7 +29,11 @@ export default function CustomerSignupPage() {
           </p>
         </div>
         <Suspense fallback={null}>
-          <CustomerAuthForm mode="signup" />
+          <CustomerAuthForm
+            mode="signup"
+            googleEnabled={GOOGLE_LOGIN_ENABLED}
+            codeEnabled={EMAIL_CODE_LOGIN_ENABLED}
+          />
         </Suspense>
         <p className="mt-6 text-center text-xs leading-5 text-muted-foreground">
           By creating an account you agree to our{" "}
