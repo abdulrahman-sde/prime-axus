@@ -16,7 +16,7 @@ export const CHECKOUT_ENABLED = Boolean(process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID
 
 // What customers are told happens after they place an order while online
 // payment is not live. Keep this true: it is a promise we must meet.
-export const PAYMENT_FOLLOWUP_TIME = "1 business day";
+export const PAYMENT_FOLLOWUP_TIME = "6 hours";
 export const PAYMENT_FOLLOWUP =
   `We'll send an invoice and payment details within ${PAYMENT_FOLLOWUP_TIME} by WhatsApp or email.`;
 
