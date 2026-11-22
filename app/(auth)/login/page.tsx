@@ -33,8 +33,12 @@ export default function LoginPage() {
             <span className="font-medium text-foreground">
               Admin access only.
             </span>{" "}
-            This sign-in is reserved for the store owner and staff. Customers
-            don&apos;t need an account to shop.
+            This sign-in is reserved for the store owner and staff. Shopping
+            customers sign in at{" "}
+            <Link href="/account/login" className="underline underline-offset-4">
+              the customer sign-in
+            </Link>
+            .
           </p>
         </div>
       </div>
