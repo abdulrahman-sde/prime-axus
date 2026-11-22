@@ -38,8 +38,8 @@ const FAQS = [
 export default function Faq() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-      <div className="max-w-3xl">
-        <div className="mb-8">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
+        <div className="lg:sticky lg:top-24 lg:self-start">
           <h2 className="text-[clamp(1.5rem,1.2rem+1vw,2rem)] font-medium tracking-tight text-foreground">
             Frequently asked questions
           </h2>
