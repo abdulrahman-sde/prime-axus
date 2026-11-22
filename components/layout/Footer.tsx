@@ -87,9 +87,6 @@ export default function Footer() {
           <Link className="hover:underline" href="/terms">
             Terms
           </Link>
-          <Link className="hover:underline" href="/sitemap.xml">
-            Sitemap
-          </Link>
           <Link className="hover:underline" href="/login" rel="nofollow">
             Staff
           </Link>
