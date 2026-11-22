@@ -9,7 +9,9 @@ import {
   TRACKING_NUMBER_RE,
   buildTrackingUrl,
   normalizeTrackingNumber,
+  generateTrackingToken,
   orderRef,
+  trackingLink,
 } from "@/lib/tracking";
 import { BUSINESS_NAME } from "@/constants/policies";
 import { CONTACT_EMAIL } from "@/constants/contact";
@@ -85,6 +87,15 @@ export async function updateOrderStatus(
       existing.trackingNumber !== updated.trackingNumber);
   if (becameShipped && updated.trackingNumber) {
     const ref = orderRef(updated.id);
+    // Older orders have no token yet; create one lazily.
+    let token = updated.trackingToken;
+    if (!token) {
+      token = generateTrackingToken();
+      await prisma.order.update({
+        where: { id: updated.id },
+        data: { trackingToken: token },
+      });
+    }
     const lines = [
       `Hi ${updated.customerName}, your order ${ref} has shipped!`,
       "",
@@ -94,7 +105,7 @@ export async function updateOrderStatus(
         ? [`Track your package: ${updated.trackingUrl}`]
         : []),
       "",
-      `You can also check your order status any time at ${siteUrl}/track-order`,
+      `Check your order status any time (private link): ${trackingLink(siteUrl, token)}`,
       "",
       `Questions? Reply to this email or write to ${CONTACT_EMAIL}.`,
       `- ${BUSINESS_NAME}`,

@@ -73,11 +73,21 @@ model Order {
   trackingUrl     String?
   shippedAt       DateTime?
   deliveredAt     DateTime?
+  trackingToken   String?     @unique
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
   items           OrderItem[]
 
   @@map("order")
+}
+
+model TrackingAttempt {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+  @@map("tracking_attempt")
 }
 
 model OrderItem {

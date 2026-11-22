@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
+import { generateTrackingToken, trackingLink } from "@/lib/tracking";
 import {
   capturePaypalOrderById,
   createPaypalOrder,
@@ -44,7 +45,8 @@ async function priceCart(rawItems: unknown) {
   let subtotal = 0;
   const lines = items.map((item) => {
     const product = byId.get(item.productId);
-    if (!product) throw new Error("An item in your cart is no longer available");
+    if (!product)
+      throw new Error("An item in your cart is no longer available");
     if (product.stock !== null && product.stock < item.qty) {
       throw new Error(`${product.name} does not have enough stock`);
     }
@@ -90,7 +92,9 @@ export async function capturePaypalCheckout(input: {
   // The PayPal order must be for exactly what the server just priced.
   const pre = await getPaypalOrder(paypalOrderId);
   if (pre.purchase_units[0]?.amount.value !== total.toFixed(2)) {
-    throw new Error("Cart total changed. Please review your cart and try again.");
+    throw new Error(
+      "Cart total changed. Please review your cart and try again.",
+    );
   }
 
   const captured = await capturePaypalOrderById(paypalOrderId);
@@ -104,6 +108,7 @@ export async function capturePaypalCheckout(input: {
       data: {
         ...customer,
         paymentMethod: marker,
+        trackingToken: generateTrackingToken(),
         status: "PAID",
         shipping: shipping.toFixed(2),
         total: total.toFixed(2),
@@ -134,7 +139,9 @@ export async function capturePaypalCheckout(input: {
     `Thanks for your order, ${customer.customerName}!`,
     "",
     `Order number: ${ref}`,
-    `Track your order any time at ${siteUrl}/track-order (use this order number and your email).`,
+    order.trackingToken
+      ? `Track your order any time (private link): ${trackingLink(siteUrl, order.trackingToken)}`
+      : `Track your order any time at ${siteUrl}/track-order (use this order number and your email).`,
     ...lines.map(
       (l) =>
         `- ${l.item.qty} x ${l.product.name}: $${(l.price * l.item.qty).toFixed(2)}`,

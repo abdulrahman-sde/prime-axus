@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 export const CARRIERS = ["USPS", "UPS", "FedEx", "DHL", "Other"] as const;
 export type Carrier = (typeof CARRIERS)[number];
 
@@ -30,4 +32,13 @@ export function buildTrackingUrl(
 
 export function orderRef(id: string) {
   return id.slice(-8).toUpperCase();
+}
+
+/** 256-bit unguessable token for the private, login-free tracking link. */
+export function generateTrackingToken() {
+  return randomBytes(32).toString("base64url");
+}
+
+export function trackingLink(siteUrl: string, token: string) {
+  return `${siteUrl.replace(/\/$/, "")}/track/${token}`;
 }
