@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { TextureButton } from "@/components/ui/texture-button";
 import BrandLogo from "@/components/shared/brand-logo";
+import HeaderAccount from "@/components/layout/header-account";
+import { authClient } from "@/lib/auth-client";
 import { useCart } from "@/hooks/use-cart";
 import { cn } from "@/lib/utils";
 import type { TopCategory } from "@/lib/category-tree";
@@ -41,6 +43,7 @@ export default function Header({ categories }: { categories: TopCategory[] }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { count } = useCart();
+  const { data: session } = authClient.useSession();
   const activeCategory = searchParams.get("category");
 
   const isGroupActive = (category: TopCategory) =>
@@ -92,6 +95,8 @@ export default function Header({ categories }: { categories: TopCategory[] }) {
                 </span>
               )}
             </Link>
+
+            <HeaderAccount />
 
             <Sheet>
               <SheetTrigger
@@ -178,6 +183,12 @@ export default function Header({ categories }: { categories: TopCategory[] }) {
                   >
                     <ShoppingCart size={16} />
                     Cart
+                  </Link>
+                  <Link
+                    href={session ? "/account/orders" : "/account/login"}
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                  >
+                    {session ? "My orders" : "Sign in"}
                   </Link>
                 </div>
               </SheetContent>

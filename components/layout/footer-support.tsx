@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { authClient } from "@/lib/auth-client";
 
 const linkClass =
   "text-left text-sm text-muted-foreground transition-all hover:text-foreground hover:underline";
@@ -13,10 +16,19 @@ const links = [
 ];
 
 export default function FooterSupportLinks() {
+  const { data: session } = authClient.useSession();
   return (
     <>
       {links.map((link) => (
-        <Link key={link.label} href={link.href} className={linkClass}>
+        <Link
+          key={link.label}
+          href={
+            link.href === "/track-order" && session
+              ? "/account/orders"
+              : link.href
+          }
+          className={linkClass}
+        >
           {link.label}
         </Link>
       ))}

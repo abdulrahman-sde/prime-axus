@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getCartProducts } from "@/features/cart/actions";
 import { useCart } from "@/hooks/use-cart";
+import { authClient } from "@/lib/auth-client";
 import type { StoreProduct } from "@/types";
 import { TextureButton } from "@/components/ui/texture-button";
 import Skeleton from "@/components/shared/skeleton";
@@ -23,6 +24,8 @@ const SHIPPING: number = 0;
 
 export default function CartPage() {
   const { items, updateQty, removeItem } = useCart();
+  const { data: session, isPending: sessionLoading } = authClient.useSession();
+  const signedIn = Boolean(session);
   const [products, setProducts] = useState<StoreProduct[]>([]);
   const [fetchedFor, setFetchedFor] = useState<string | null>(null);
 
@@ -266,18 +269,51 @@ export default function CartPage() {
                 </span>
               </div>
 
+              {!signedIn && !sessionLoading && (
+                <div className="mt-5 rounded-xl border border-border bg-muted/40 p-4 text-sm">
+                  <p className="font-medium text-foreground">
+                    Sign in to place your order
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                    An account lets you track every order. Your cart is saved.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                    <Link
+                      href="/account/login?next=/cart"
+                      className="font-medium text-foreground underline underline-offset-4"
+                    >
+                      Sign in
+                    </Link>
+                    <Link
+                      href="/account/signup?next=/cart"
+                      className="font-medium text-foreground underline underline-offset-4"
+                    >
+                      Create an account
+                    </Link>
+                  </div>
+                </div>
+              )}
+
               <TextureButton
                 className="mt-5 w-full"
-                render={<Link href="/checkout" />}
+                render={
+                  <Link
+                    href={
+                      signedIn || sessionLoading
+                        ? "/checkout"
+                        : "/account/login?next=/checkout"
+                    }
+                  />
+                }
               >
-                Checkout
+                {signedIn || sessionLoading ? "Checkout" : "Sign in to check out"}
               </TextureButton>
 
               <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                 <Lock size={13} />
                 {CHECKOUT_ENABLED
                   ? "Secure checkout — you won't be charged yet"
-                  : "Order via WhatsApp — you won't be charged yet"}
+                  : "Place your order now — nothing is charged yet"}
               </p>
             </aside>
           </div>
