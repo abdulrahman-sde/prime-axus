@@ -30,6 +30,28 @@ import { CARRIERS } from "@/lib/tracking";
 
 const PAGE_SIZE = 10;
 
+function ContactButtons({ order }: { order: DashboardOrder }) {
+  const cls =
+    "rounded-md border border-border px-2 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted";
+  return (
+    <div className="mt-2 flex flex-wrap gap-1.5">
+      <a href={order.emailHref} className={cls}>
+        Email customer
+      </a>
+      {order.whatsappHref && (
+        <a
+          href={order.whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cls}
+        >
+          WhatsApp
+        </a>
+      )}
+    </div>
+  );
+}
+
 export interface DashboardOrderItem {
   name: string;
   quantity: number;
@@ -42,6 +64,9 @@ export interface DashboardOrder {
   id: string;
   displayId: string;
   customer: { name: string; email: string };
+  phone: string | null;
+  emailHref: string;
+  whatsappHref: string | null;
   items: DashboardOrderItem[];
   date: string;
   total: number;
@@ -293,6 +318,12 @@ export default function OrdersPage({
                             <div className="text-xs text-muted-foreground">
                               {order.customer.email}
                             </div>
+                            {order.phone && (
+                              <div className="text-xs text-muted-foreground">
+                                {order.phone}
+                              </div>
+                            )}
+                            <ContactButtons order={order} />
                           </td>
                           <td className="px-6 py-4">
                             <div className="flex items-center gap-4">
@@ -480,6 +511,12 @@ export default function OrdersPage({
                     <p className="text-xs text-muted-foreground">
                       {detailOrder.customer.email}
                     </p>
+                    {detailOrder.phone && (
+                      <p className="text-xs text-muted-foreground">
+                        {detailOrder.phone}
+                      </p>
+                    )}
+                    <ContactButtons order={detailOrder} />
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Status</p>
