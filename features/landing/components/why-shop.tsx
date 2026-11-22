@@ -37,7 +37,7 @@ const BENEFITS = [
     icon: ShieldCheck,
     title: "Clear prices, no surprises",
     description:
-      "The price on the product page is the price you pay. Shipping is shown up front and nothing is added later.",
+      "The price on the product page is the price you pay. Shipping is shown up front, before you order.",
   },
   {
     icon: Headset,

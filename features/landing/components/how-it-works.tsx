@@ -5,7 +5,7 @@ const STEPS = CHECKOUT_ENABLED
       { title: "Pick your products", description: "Browse the catalog and add what you need to your cart." },
       { title: "Check out online", description: "Enter your delivery details and pay securely through our payment provider." },
       { title: "We pack and ship", description: `Your order ships within ${SHIPPING_PROCESSING}.` },
-      { title: "Delivered to your door", description: "Track the delivery and reach us any time if you need help." },
+      { title: "Delivered to your door", description: "Reach us any time if you need help with your order." },
     ]
   : [
       { title: "Pick your products", description: "Browse the catalog and add what you need to your cart." },
