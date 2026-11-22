@@ -10,7 +10,11 @@ import type { StoreProduct } from "@/types";
 import { TextureButton } from "@/components/ui/texture-button";
 import Skeleton from "@/components/shared/skeleton";
 import { cn, formatPrice } from "@/lib/utils";
-import { CHECKOUT_ENABLED } from "@/constants/policies";
+import {
+  CHECKOUT_ENABLED,
+  FREE_SHIPPING_THRESHOLD,
+  shippingFor,
+} from "@/constants/policies";
 import {
   ChevronLeft,
   Lock,
@@ -20,7 +24,6 @@ import {
   Trash,
 } from "reicon-react";
 
-const SHIPPING: number = 0;
 
 export default function CartPage() {
   const { items, updateQty, removeItem } = useCart();
@@ -65,7 +68,9 @@ export default function CartPage() {
     (sum, item) => sum + item.price * item.qty,
     0,
   );
-  const total = subtotal + SHIPPING;
+  const shipping = shippingFor(subtotal);
+  const total = subtotal + shipping;
+  const toFree = FREE_SHIPPING_THRESHOLD - subtotal;
   const itemCount = items.reduce((sum, item) => sum + item.qty, 0);
 
   return (
@@ -248,9 +253,14 @@ export default function CartPage() {
                 <div className="flex items-center justify-between text-muted-foreground">
                   <span>Shipping</span>
                   <span className="font-medium text-foreground">
-                    {SHIPPING === 0 ? "Free" : formatPrice(SHIPPING)}
+                    {shipping === 0 ? "Free" : formatPrice(shipping)}
                   </span>
                 </div>
+                {toFree > 0 && (
+                  <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
+                    Add {formatPrice(toFree)} more for free shipping.
+                  </p>
+                )}
                 <div className="flex items-center justify-between text-muted-foreground">
                   <span>Service fee</span>
                   <span className="font-medium text-foreground">

@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
 import InventoryPage from "@/features/inventory/inventory-page";
 
@@ -8,6 +9,7 @@ const STATUS_LABEL = {
 } as const;
 
 export default async function InventoryRoute() {
+  await requireAdmin();
   const products = await prisma.product.findMany({
     orderBy: { createdAt: "desc" },
   });

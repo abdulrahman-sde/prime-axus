@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
 import OrdersPage from "@/features/orders/orders-page";
@@ -20,6 +21,7 @@ const STATUS_LABEL = {
 } as const;
 
 export default async function OrdersRoute() {
+  await requireAdmin();
   const orders = await prisma.order.findMany({
     orderBy: { createdAt: "desc" },
     include: { items: { include: { product: true } } },

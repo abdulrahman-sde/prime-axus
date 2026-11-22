@@ -8,11 +8,12 @@ import DataTablePagination from "@/components/shared/DataTablePagination";
 import SidebarToggle from "@/components/shared/SidebarToggle";
 import BrandLogo from "@/components/shared/brand-logo";
 import { usePagination } from "@/hooks/usePagination";
-import { Add, Box, Check, Edit, Notification, X } from "reicon-react";
+import { Add, Box, Check, Edit, Notification, Trash, X } from "reicon-react";
 import { TextureButton } from "@/components/ui/texture-button";
 import { toast } from "sonner";
 import { formatPrice } from "@/lib/utils";
 import {
+  deleteProduct,
   updateProductPrice,
   updateProductStatus,
   updateProductStock,
@@ -45,6 +46,25 @@ export default function InventoryPage({
   const [activeTab, setActiveTab] = useState("All Items");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+
+  function removeProduct(id: string, name: string) {
+    if (!window.confirm(`Delete "${name}"? This can't be undone.`)) return;
+    const toastId = toast.loading("Deleting...");
+    startTransition(async () => {
+      try {
+        const { result } = await deleteProduct(id);
+        router.refresh();
+        toast.success(
+          result === "deleted"
+            ? "Product deleted"
+            : "Product has past orders, so it was archived instead",
+          { id: toastId },
+        );
+      } catch {
+        toast.error("Could not delete the product", { id: toastId });
+      }
+    });
+  }
 
   const tabs = ["All Items", "Active", "Drafts"];
 
@@ -314,13 +334,30 @@ export default function InventoryPage({
                               </button>
                             </div>
                           ) : (
-                            <button
-                              className="text-muted-foreground transition-colors hover:text-foreground"
-                              onClick={() => setEditingId(product.id)}
-                              aria-label={`Edit ${product.name}`}
-                            >
-                              <Edit size={20} />
-                            </button>
+                            <div className="flex items-center justify-end gap-3">
+                              <button
+                                className="text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                                onClick={() => setEditingId(product.id)}
+                                aria-label={`Quick edit ${product.name}`}
+                              >
+                                Quick edit
+                              </button>
+                              <Link
+                                href={`/dashboard/products/${product.id}/edit`}
+                                className="text-muted-foreground transition-colors hover:text-foreground"
+                                aria-label={`Edit ${product.name}`}
+                              >
+                                <Edit size={20} />
+                              </Link>
+                              <button
+                                className="text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50"
+                                onClick={() => removeProduct(product.id, product.name)}
+                                disabled={pending}
+                                aria-label={`Delete ${product.name}`}
+                              >
+                                <Trash size={20} />
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import BrandLogo from "@/components/shared/brand-logo";
-import { Add, Box, Home2, Logout, ShoppingBag } from "reicon-react";
+import { Add, Box, Home2, Logout, ShoppingBag, Users } from "reicon-react";
 import {
   Sidebar,
   SidebarContent,
@@ -23,6 +23,7 @@ const sidebarLinks = [
   { label: "Home", icon: Home2, href: "/dashboard", exact: true },
   { label: "Inventory", icon: Box, href: "/dashboard/inventory" },
   { label: "Orders", icon: ShoppingBag, href: "/dashboard/orders" },
+  { label: "Customers", icon: Users, href: "/dashboard/customers" },
   { label: "Add Product", icon: Add, href: "/dashboard/products/new" },
 ];
 

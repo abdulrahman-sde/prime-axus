@@ -20,6 +20,11 @@ export default function ProductCard({ product }: { product: StoreProduct }) {
             No image
           </div>
         )}
+        {product.discountPercent && product.stock !== 0 && (
+          <span className="absolute left-3 top-3 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground">
+            {product.discountPercent}% off
+          </span>
+        )}
         {product.stock === 0 && (
           <span className="absolute left-3 top-3 rounded-full bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground backdrop-blur-sm">
             Sold out
@@ -34,8 +39,13 @@ export default function ProductCard({ product }: { product: StoreProduct }) {
           <span className="truncate text-sm text-muted-foreground">
             {product.type ?? product.category ?? product.description}
           </span>
-          <span className="mt-1 text-sm font-medium text-foreground">
+          <span className="mt-1 flex items-baseline gap-2 text-sm font-medium text-foreground">
             {formatPrice(product.price)}
+            {product.originalPrice && (
+              <span className="text-xs font-normal text-muted-foreground line-through">
+                {formatPrice(product.originalPrice)}
+              </span>
+            )}
           </span>
         </div>
       </div>

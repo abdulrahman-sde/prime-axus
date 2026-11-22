@@ -19,7 +19,8 @@ import { toast } from "sonner";
 import {
   CHECKOUT_ENABLED,
   PAYMENT_FOLLOWUP,
-  SHIPPING_FLAT_RATE,
+  FREE_SHIPPING_LABEL,
+  shippingFor,
   SHIPPING_REGION,
   SHIPPING_TRANSIT,
 } from "@/constants/policies";
@@ -37,10 +38,18 @@ const shippingMethods = [
     id: "standard",
     label: "Standard delivery",
     detail: `${SHIPPING_TRANSIT} · ${SHIPPING_REGION}`,
-    price: SHIPPING_FLAT_RATE,
     icon: Truck,
   },
 ] as const;
+
+// Online methods we are adding. PayPal goes live automatically once configured
+// (CHECKOUT_ENABLED); the rest stay "Coming soon" until they are built.
+const comingSoonMethods = [
+  { id: "card", label: "Credit / debit card", soon: true },
+  { id: "paypal", label: "PayPal", soon: !CHECKOUT_ENABLED },
+  { id: "gpay", label: "Google Pay", soon: true },
+  { id: "applepay", label: "Apple Pay", soon: true },
+].filter((m) => m.soon);
 
 const inputClass =
   "h-11 rounded-lg border border-border bg-background px-3.5 text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground/70 focus:border-primary focus:ring-1 focus:ring-primary";
@@ -115,8 +124,7 @@ export default function CheckoutPage({
     (sum, item) => sum + item.price * item.qty,
     0,
   );
-  const shipping =
-    shippingMethods.find((method) => method.id === shippingMethod)?.price ?? 0;
+  const shipping = shippingFor(subtotal);
   const total = subtotal + shipping;
 
   function readCustomer() {
@@ -476,6 +484,9 @@ export default function CheckoutPage({
                         <p className="text-xs text-muted-foreground">
                           {method.detail}
                         </p>
+                        <p className="text-xs text-muted-foreground">
+                          {FREE_SHIPPING_LABEL}
+                        </p>
                       </div>
                     </div>
                     <span
@@ -484,7 +495,7 @@ export default function CheckoutPage({
                         selected ? "text-primary" : "text-foreground",
                       )}
                     >
-                      {method.price === 0 ? "Free" : formatPrice(method.price)}
+                      {shipping === 0 ? "Free" : formatPrice(shipping)}
                     </span>
                   </button>
                 );
@@ -494,6 +505,22 @@ export default function CheckoutPage({
 
           <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
             <SectionTitle step={4} title="Payment" />
+            <ul
+              className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2"
+              aria-label="Payment methods coming soon"
+            >
+              {comingSoonMethods.map((m) => (
+                <li
+                  key={m.id}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground opacity-80"
+                >
+                  <span className="font-medium">{m.label}</span>
+                  <span className="rounded-full bg-background px-2.5 py-0.5 text-xs font-medium text-foreground">
+                    Coming soon
+                  </span>
+                </li>
+              ))}
+            </ul>
             {CHECKOUT_ENABLED ? (
               <PayPalScriptProvider
                 options={{

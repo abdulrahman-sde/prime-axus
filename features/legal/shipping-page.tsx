@@ -2,6 +2,7 @@ import Link from "next/link";
 import LegalPage from "./legal-page";
 import {
   BUSINESS_NAME,
+  FREE_SHIPPING_THRESHOLD,
   SHIPPING_FLAT_RATE,
   SHIPPING_PROCESSING,
   SHIPPING_REGION,
@@ -24,9 +25,7 @@ export default function ShippingPage() {
       <section>
         <h2>Shipping cost</h2>
         <p>
-          {SHIPPING_FLAT_RATE === 0
-            ? "Standard shipping is free on every order."
-            : `Standard shipping is a flat $${SHIPPING_FLAT_RATE} per order.`}{" "}
+          Standard shipping is free on orders of ${FREE_SHIPPING_THRESHOLD} or more (after discounts). Smaller orders pay a flat ${SHIPPING_FLAT_RATE}.{" "}
           The shipping cost is shown at checkout before you place your order.
         </p>
       </section>

@@ -9,6 +9,7 @@ import {
 import {
   BUSINESS_LOCATION,
   RETURN_WINDOW_DAYS,
+  FREE_SHIPPING_THRESHOLD,
   SHIPPING_FLAT_RATE,
   SHIPPING_PROCESSING,
   SHIPPING_REGION,
@@ -24,8 +25,8 @@ const BENEFITS = [
   },
   {
     icon: Truck,
-    title: SHIPPING_FLAT_RATE === 0 ? "Free standard shipping" : "Flat-rate shipping",
-    description: `${SHIPPING_FLAT_RATE === 0 ? "Free on every order" : `$${SHIPPING_FLAT_RATE} on every order`} within the ${SHIPPING_REGION}. Orders ship in ${SHIPPING_PROCESSING} and usually arrive in ${SHIPPING_TRANSIT}.`,
+    title: `Free shipping over $${FREE_SHIPPING_THRESHOLD}`,
+    description: `Standard shipping is free on orders over $${FREE_SHIPPING_THRESHOLD}, otherwise $${SHIPPING_FLAT_RATE}, within the ${SHIPPING_REGION}. Orders ship in ${SHIPPING_PROCESSING} and usually arrive in ${SHIPPING_TRANSIT}.`,
   },
   {
     icon: RotateLeft,

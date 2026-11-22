@@ -57,9 +57,14 @@ export interface StoreProduct {
   type: string | null;
   category: string | null;
   sizes: string[];
+  /** What the customer pays (already discounted). */
   price: number;
+  originalPrice: number | null;
+  discountPercent: number | null;
   stock: number | null;
   image: string | null;
+  /** Extra gallery photos beyond `image`. */
+  images: string[];
 }
 
 export interface ProductFeature {

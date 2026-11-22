@@ -1,7 +1,7 @@
 import {
   CHECKOUT_ENABLED,
   RETURN_WINDOW_DAYS,
-  SHIPPING_FLAT_RATE,
+  FREE_SHIPPING_LABEL,
 } from "@/constants/policies";
 import { Headset, RotateLeft, ShieldCheck, Truck } from "reicon-react";
 
@@ -9,7 +9,7 @@ const FEATURES = [
   {
     icon: Truck,
     title: "Free shipping",
-    description: SHIPPING_FLAT_RATE === 0 ? "Free standard shipping on every order" : `$${SHIPPING_FLAT_RATE} flat shipping on every order`,
+    description: FREE_SHIPPING_LABEL,
   },
   {
     icon: ShieldCheck,

@@ -7,7 +7,7 @@ import { phoneSchema, priceCart } from "@/lib/price-cart";
 import { sendEmail } from "@/lib/email";
 import { renderEmail } from "@/lib/email-template";
 import { generateTrackingToken, orderRef, trackingLink } from "@/lib/tracking";
-import { BUSINESS_NAME } from "@/constants/policies";
+import { BUSINESS_NAME, CHECKOUT_ENABLED } from "@/constants/policies";
 import { CONTACT_EMAIL } from "@/constants/contact";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.primeaxus.com";
@@ -36,6 +36,8 @@ export async function placeOrder(input: {
   customer: unknown;
   checkoutKey: string;
 }): Promise<{ orderId: string; ref: string }> {
+  // With online payment live, orders must go through PayPal, never unpaid.
+  if (CHECKOUT_ENABLED) throw new Error("Please pay online to place your order");
   const session = await requireUser();
   const customer = customerSchema.parse(input.customer);
   const checkoutKey = keySchema.parse(input.checkoutKey);
@@ -45,6 +47,16 @@ export async function placeOrder(input: {
   if (existing) {
     if (existing.userId !== session.user.id) throw new Error("Order not found");
     return { orderId: existing.id, ref: orderRef(existing.id) };
+  }
+
+  // Unpaid orders reserve stock, so cap how many one account can hold open.
+  const open = await prisma.order.count({
+    where: { userId: session.user.id, status: "PENDING" },
+  });
+  if (open >= 5) {
+    throw new Error(
+      "You have several orders awaiting confirmation. Please wait for us to contact you.",
+    );
   }
 
   const { lines, shipping, total } = await priceCart(input.items);

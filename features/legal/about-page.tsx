@@ -6,6 +6,7 @@ import {
   BUSINESS_LOCATION,
   BUSINESS_NAME,
   RETURN_WINDOW_DAYS,
+  FREE_SHIPPING_THRESHOLD,
   SHIPPING_FLAT_RATE,
   SHIPPING_TRANSIT,
 } from "@/constants/policies";
@@ -32,9 +33,7 @@ export default function AboutPage() {
         <ul>
           <li>
             <strong>Clear pricing.</strong> The price you see, plus{" "}
-            {SHIPPING_FLAT_RATE === 0
-              ? "free standard shipping"
-              : `$${SHIPPING_FLAT_RATE} shipping`}
+            {`$${SHIPPING_FLAT_RATE} shipping (free over $${FREE_SHIPPING_THRESHOLD})`}
             , is what you pay.
           </li>
           <li>

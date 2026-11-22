@@ -90,8 +90,10 @@ export async function capturePaypalCheckout(input: {
     });
     for (const l of lines) {
       if (l.product.stock !== null) {
-        await tx.product.update({
-          where: { id: l.product.id },
+        // Conditional, so stock can never go negative. The customer has
+        // already paid, so the order is kept even if stock ran out meanwhile.
+        await tx.product.updateMany({
+          where: { id: l.product.id, stock: { gte: l.item.qty } },
           data: { stock: { decrement: l.item.qty } },
         });
       }

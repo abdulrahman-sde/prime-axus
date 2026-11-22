@@ -4,6 +4,7 @@ import {
   PAYMENT_FOLLOWUP,
   REFUND_TIME,
   RETURN_WINDOW_DAYS,
+  FREE_SHIPPING_THRESHOLD,
   SHIPPING_FLAT_RATE,
   SHIPPING_PROCESSING,
   SHIPPING_REGION,
@@ -14,7 +15,7 @@ import { CONTACT_EMAIL, CONTACT_HOURS } from "@/constants/contact";
 const FAQS = [
   {
     q: "How much is shipping and how long does it take?",
-    a: `${SHIPPING_FLAT_RATE === 0 ? "Standard shipping is free" : `Standard shipping is $${SHIPPING_FLAT_RATE}`} on every order to addresses in the ${SHIPPING_REGION}. Orders ship in ${SHIPPING_PROCESSING} and usually arrive in ${SHIPPING_TRANSIT}.`,
+    a: `Standard shipping is free on orders over $${FREE_SHIPPING_THRESHOLD} and $${SHIPPING_FLAT_RATE} otherwise, to addresses in the ${SHIPPING_REGION}. Orders ship in ${SHIPPING_PROCESSING} and usually arrive in ${SHIPPING_TRANSIT}.`,
   },
   {
     q: "What is your return policy?",

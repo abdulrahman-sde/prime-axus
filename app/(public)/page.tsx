@@ -1,3 +1,4 @@
+import { toStoreProduct } from "@/lib/store-product";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { getTopCategories } from "@/lib/categories";
@@ -30,17 +31,7 @@ export default async function Home() {
 
   return (
     <LandingPage
-      products={featured.map((p) => ({
-        id: p.id,
-        name: p.name,
-        description: p.description,
-        type: p.type,
-        category: p.category,
-        sizes: p.sizes,
-        price: p.price.toNumber(),
-        stock: p.stock,
-        image: p.image,
-      }))}
+      products={featured.map(toStoreProduct)}
       categories={categories}
     />
   );

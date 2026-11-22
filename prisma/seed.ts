@@ -6,8 +6,13 @@ async function main() {
   const adapter = new PrismaNeon({ connectionString: process.env.DATABASE_URL });
   const prisma = new PrismaClient({ adapter });
 
-  const email = process.env.ADMIN_EMAIL ?? "admin@maampalwasha.com";
-  const password = process.env.ADMIN_PASSWORD ?? "changeme123";
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password || password.length < 12) {
+    throw new Error(
+      "Set ADMIN_EMAIL and an ADMIN_PASSWORD of at least 12 characters before seeding.",
+    );
+  }
 
   const existing = await prisma.user.findUnique({ where: { email } });
 

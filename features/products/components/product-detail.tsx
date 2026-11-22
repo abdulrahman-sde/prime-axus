@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import type { StoreProduct } from "@/types";
 import { formatPrice } from "@/lib/utils";
+import { FREE_SHIPPING_LABEL } from "@/constants/policies";
 import { AwardCertificate, Truck, Verified } from "reicon-react";
 import AddToCartButton from "@/features/cart/add-to-cart-button";
 import BackButton from "@/components/shared/back-button";
@@ -11,6 +12,11 @@ import StructuredData from "@/components/seo/structured-data";
 
 export default function ProductDetail({ product }: { product: StoreProduct }) {
   const inStock = product.stock === null || product.stock > 0;
+  const gallery = [product.image, ...product.images].filter(
+    (src): src is string => Boolean(src),
+  );
+  const [activeImage, setActiveImage] = useState(0);
+  const mainImage = gallery[activeImage] ?? null;
   const [selectedSize, setSelectedSize] = useState<string | null>(
     product.sizes[0] ?? null,
   );
@@ -19,7 +25,7 @@ export default function ProductDetail({ product }: { product: StoreProduct }) {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
-    image: product.image ? [product.image] : [],
+    image: gallery,
     description: product.description ?? undefined,
     category: product.category ?? undefined,
     brand: {
@@ -29,7 +35,7 @@ export default function ProductDetail({ product }: { product: StoreProduct }) {
     offers: {
       "@type": "Offer",
       priceCurrency: "USD",
-      price: String(product.price),
+      price: product.price.toFixed(2),
       availability: inStock
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
@@ -119,18 +125,51 @@ export default function ProductDetail({ product }: { product: StoreProduct }) {
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-16">
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted lg:sticky lg:top-28 lg:aspect-auto lg:h-[560px]">
-          {product.image ? (
-            <Image
-              fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="h-full w-full object-cover"
-              src={product.image}
-              alt={product.name}
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
-              No image
+        <div className="flex flex-col gap-3 lg:sticky lg:top-28 lg:self-start">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted lg:aspect-auto lg:h-[560px]">
+            {mainImage ? (
+              <Image
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="h-full w-full object-cover"
+                src={mainImage}
+                alt={product.name}
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
+                No image
+              </div>
+            )}
+            {product.discountPercent && (
+              <span className="absolute left-4 top-4 rounded-full bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground">
+                {product.discountPercent}% off
+              </span>
+            )}
+          </div>
+          {gallery.length > 1 && (
+            <div className="flex gap-3">
+              {gallery.map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  aria-label={`Show photo ${i + 1}`}
+                  aria-pressed={i === activeImage}
+                  onClick={() => setActiveImage(i)}
+                  className={`relative h-20 w-24 overflow-hidden rounded-lg border bg-muted transition-all ${
+                    i === activeImage
+                      ? "border-primary ring-1 ring-primary"
+                      : "border-border opacity-80 hover:opacity-100"
+                  }`}
+                >
+                  <Image
+                    fill
+                    sizes="96px"
+                    src={src}
+                    alt={`${product.name} photo ${i + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+              ))}
             </div>
           )}
         </div>
@@ -141,6 +180,11 @@ export default function ProductDetail({ product }: { product: StoreProduct }) {
               <span className="text-3xl font-semibold text-foreground">
                 {formatPrice(product.price)}
               </span>
+              {product.originalPrice && (
+                <span className="text-lg text-muted-foreground line-through">
+                  {formatPrice(product.originalPrice)}
+                </span>
+              )}
               {inStock && (
                 <span className="rounded-full bg-tertiary/10 px-2.5 py-1 text-xs font-medium text-tertiary">
                   In stock
@@ -177,7 +221,7 @@ export default function ProductDetail({ product }: { product: StoreProduct }) {
           <div className="space-y-3 rounded-xl border border-border bg-card p-5">
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
               <Truck size={18} className="shrink-0 text-primary" />
-              <span>Free standard shipping on all orders</span>
+              <span>{FREE_SHIPPING_LABEL}</span>
             </div>
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
               <AwardCertificate size={18} className="shrink-0 text-primary" />

@@ -7,7 +7,8 @@ export default function StructuredData({
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(data),
+        // "<" escaped so text like "</script>" in a description cannot break out.
+        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
       }}
     />
   );

@@ -20,7 +20,13 @@ export const PAYMENT_FOLLOWUP_TIME = "6 hours";
 export const PAYMENT_FOLLOWUP =
   `We'll send an invoice and payment details within ${PAYMENT_FOLLOWUP_TIME} by WhatsApp or email.`;
 
-export const SHIPPING_FLAT_RATE = 0; // free standard shipping on every order
+// Free standard shipping when the order subtotal (after discounts) reaches
+// FREE_SHIPPING_THRESHOLD; otherwise the flat rate applies. Change the rate here.
+export const FREE_SHIPPING_THRESHOLD = 50;
+export const SHIPPING_FLAT_RATE = 5.99;
+export const FREE_SHIPPING_LABEL = `Free shipping on orders over $${FREE_SHIPPING_THRESHOLD}`;
+export const shippingFor = (subtotal: number) =>
+  subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FLAT_RATE;
 export const SHIPPING_PROCESSING = "1–2 business days";
 export const SHIPPING_TRANSIT = "5–7 business days";
 export const SHIPPING_REGION = "United States";

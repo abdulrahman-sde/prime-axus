@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { SHIPPING_FLAT_RATE } from "@/constants/policies";
+import { shippingFor } from "@/constants/policies";
+import { salePrice } from "@/lib/pricing";
 
 export const itemsSchema = z
   .array(
@@ -39,14 +40,15 @@ export async function priceCart(rawItems: unknown) {
     if (product.stock !== null && product.stock < item.qty) {
       throw new Error(`${product.name} does not have enough stock`);
     }
-    const price = product.price.toNumber();
+    const price = salePrice(product.price.toNumber(), product.discountPercent);
     subtotal += price * item.qty;
     return { product, item, price };
   });
-  const shipping = SHIPPING_FLAT_RATE;
+  const shipping = shippingFor(subtotal);
   return {
     lines,
     shipping,
+    subtotal: Math.round(subtotal * 100) / 100,
     total: Math.round((subtotal + shipping) * 100) / 100,
   };
 }

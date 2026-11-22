@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import {
   CHECKOUT_ENABLED,
   RETURN_WINDOW_DAYS,
-  SHIPPING_FLAT_RATE,
+  FREE_SHIPPING_LABEL,
   SHIPPING_REGION,
 } from "@/constants/policies";
 import type { CategoryTile } from "./shop-by-category";
@@ -40,9 +40,7 @@ const SLIDE_CONTENT: Record<
 };
 
 const HERO_POINTS = [
-  SHIPPING_FLAT_RATE === 0
-    ? `Free ${SHIPPING_REGION} shipping`
-    : `$${SHIPPING_FLAT_RATE} ${SHIPPING_REGION} shipping`,
+  `${FREE_SHIPPING_LABEL} (${SHIPPING_REGION})`,
   `${RETURN_WINDOW_DAYS}-day returns`,
   "Support replies in 1 business day",
   CHECKOUT_ENABLED ? "Secure online checkout" : "Easy ordering, we confirm every order",

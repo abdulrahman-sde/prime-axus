@@ -25,7 +25,7 @@ export function confirmationMessage(o: OrderMessageInput) {
     `Shipping: ${o.shipping === 0 ? "Free" : money(o.shipping)}`,
     `Total: ${money(o.total)}`,
     "",
-    "We'll share the payment instructions in a moment. If you'd like to change anything in your order, just reply to this message.",
+    "If you'd like to change anything in your order, just reply to this message.",
     "",
     "Thank you,",
     BUSINESS_NAME,
