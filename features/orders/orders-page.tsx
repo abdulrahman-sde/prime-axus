@@ -19,7 +19,6 @@ import {
   Clock,
   DollarCircle,
   Edit,
-  Envelope,
   Eye,
   Search,
   TrendUp,
@@ -37,10 +36,37 @@ function WhatsAppIcon({ size = 16 }: { size?: number }) {
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="currentColor"
+      fill="#25D366"
       aria-hidden="true"
     >
       <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.04 21.8a9.9 9.9 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88a9.82 9.82 0 0 1 6.99 2.9 9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88M20.52 3.45A11.8 11.8 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.48-8.4" />
+    </svg>
+  );
+}
+
+function GmailIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M1.64 21h3.82v-9.27L0 7.64v11.73C0 20.27.73 21 1.64 21"
+      />
+      <path
+        fill="#34A853"
+        d="M18.54 21h3.82c.9 0 1.64-.73 1.64-1.64V7.64l-5.46 4.09"
+      />
+      <path
+        fill="#FBBC04"
+        d="M18.54 4.64v7.09L24 7.64V5.46c0-2.02-2.31-3.17-3.92-1.96"
+      />
+      <path
+        fill="#EA4335"
+        d="M5.46 11.73V4.64L12 9.55l6.54-4.91v7.09L12 16.64"
+      />
+      <path
+        fill="#C5221F"
+        d="M0 5.46v2.18l5.46 4.09V4.64L3.92 3.5C2.31 2.29 0 3.44 0 5.46"
+      />
     </svg>
   );
 }
@@ -64,7 +90,7 @@ function ContactButtons({
         title="Email customer"
         aria-label="Email customer"
       >
-        <Envelope size={16} />
+        <GmailIcon />
         {showLabels && "Email"}
       </a>
       {order.whatsappHref && (
@@ -72,12 +98,12 @@ function ContactButtons({
           href={order.whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(cls, "text-[#25D366]")}
+          className={cls}
           title="WhatsApp customer"
           aria-label="WhatsApp customer"
         >
           <WhatsAppIcon />
-          {showLabels && <span className="text-foreground">WhatsApp</span>}
+          {showLabels && "WhatsApp"}
         </a>
       )}
     </div>
@@ -104,7 +130,6 @@ export interface DashboardOrder {
   total: number;
   shipping: number;
   status: string;
-  paymentMethod: string;
   address: string;
   trackingCarrier: string | null;
   trackingNumber: string | null;
@@ -407,7 +432,7 @@ export default function OrdersPage({
             <div className="overflow-hidden rounded-xl border border-border bg-background shadow-sm">
               {/* Desktop and tablet: one line per order */}
               <div className="hidden overflow-x-auto md:block">
-                <table className="w-full min-w-[1180px] border-collapse text-left">
+                <table className="w-full min-w-[1040px] border-collapse text-left">
                   <thead className="border-b border-border bg-muted">
                     <tr>
                       <th className="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -433,9 +458,6 @@ export default function OrdersPage({
                       </th>
                       <th className="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Total
-                      </th>
-                      <th className="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        Payment
                       </th>
                       <th className="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Status
@@ -513,11 +535,7 @@ export default function OrdersPage({
                           <td className="whitespace-nowrap px-4 py-3 text-sm font-medium tabular-nums text-foreground">
                             {formatPrice(order.total)}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-sm">
-                            <span className="block max-w-[150px] truncate text-muted-foreground">
-                              {order.paymentMethod}
-                            </span>
-                          </td>
+
                           <td className="whitespace-nowrap px-4 py-3 text-sm">
                             {renderStatusCell(order)}
                           </td>
@@ -622,9 +640,7 @@ export default function OrdersPage({
             <>
               <DialogHeader>
                 <DialogTitle>Order {detailOrder.displayId}</DialogTitle>
-                <DialogDescription>
-                  Placed {detailOrder.date} · {detailOrder.paymentMethod}
-                </DialogDescription>
+                <DialogDescription>Placed {detailOrder.date}</DialogDescription>
               </DialogHeader>
 
               <div className="space-y-5 text-sm">

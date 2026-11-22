@@ -90,7 +90,6 @@ export default async function OrdersRoute() {
           total: order.total.toNumber(),
           shipping: order.shipping.toNumber(),
           status: STATUS_LABEL[order.status],
-          paymentMethod: order.paymentMethod,
           address: order.address,
           trackingCarrier: order.trackingCarrier,
           trackingNumber: order.trackingNumber,

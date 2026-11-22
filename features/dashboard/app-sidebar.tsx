@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import BrandLogo from "@/components/shared/brand-logo";
-import { Add, Box, Home2, ShoppingBag } from "reicon-react";
+import { Add, Box, Home2, Logout, ShoppingBag } from "reicon-react";
 import {
   Sidebar,
   SidebarContent,
@@ -28,6 +28,7 @@ const sidebarLinks = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
 
@@ -73,6 +74,21 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip="Log out"
+              onClick={async () => {
+                await authClient.signOut();
+                router.push("/login");
+                router.refresh();
+              }}
+            >
+              <Logout size={20} />
+              <span>Log out</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
         <div className="mt-2 flex items-center gap-3 rounded-lg border-t border-border px-3 pt-4 pb-3">
           {isPending ? (
             <div className="h-10 w-10 shrink-0 animate-pulse rounded-full border border-border bg-muted" />
