@@ -7,15 +7,27 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: {
     enabled: true,
-    // Public sign-up is closed. Only the admin seed script may create users
-    // (run it with ALLOW_ADMIN_SEED=true).
-    disableSignUp: process.env.ALLOW_ADMIN_SEED !== "true",
+    // Customers can create accounts. They are always CUSTOMER: `role` below is
+    // not accepted from the client. Admins are created only by prisma/seed.ts.
+    minPasswordLength: 8,
+    maxPasswordLength: 128,
+  },
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": { window: 60, max: 5 },
+      "/sign-up/email": { window: 60, max: 3 },
+    },
   },
   user: {
     additionalFields: {
       role: {
         type: "string",
-        defaultValue: "ADMIN",
+        defaultValue: "CUSTOMER",
+        // Never settable through sign-up or update-user requests.
+        input: false,
       },
     },
   },

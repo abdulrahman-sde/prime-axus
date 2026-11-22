@@ -15,6 +15,8 @@ async function main() {
     await auth.api.signUpEmail({
       body: { email, password, name: "Admin" },
     });
+    // New users are CUSTOMER by default; the seed explicitly promotes this one.
+    await prisma.user.update({ where: { email }, data: { role: "ADMIN" } });
     console.log(`Admin user created: ${email}`);
   } else {
     console.log(`Admin user already exists: ${email}`);

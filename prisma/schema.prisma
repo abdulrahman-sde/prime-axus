@@ -11,19 +11,21 @@ model User {
   id            String    @id @default(cuid())
   email         String    @unique
   name          String?
-  role          UserRole  @default(ADMIN)
+  role          UserRole  @default(CUSTOMER)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   emailVerified Boolean   @default(false)
   image         String?
   sessions      Session[]
   accounts      Account[]
+  orders        Order[]
 
   @@map("user")
 }
 
 enum UserRole {
   ADMIN
+  CUSTOMER
 }
 
 enum ProductStatus {
@@ -63,6 +65,9 @@ model Order {
   id              String      @id @default(cuid())
   customerEmail   String
   customerName    String
+  customerPhone   String?
+  userId          String?
+  user            User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
   address         String
   paymentMethod   String      @default("COD")
   shipping        Decimal     @default(0) @db.Decimal(10, 2)
@@ -78,6 +83,7 @@ model Order {
   updatedAt       DateTime    @updatedAt
   items           OrderItem[]
 
+  @@index([userId])
   @@map("order")
 }
 
