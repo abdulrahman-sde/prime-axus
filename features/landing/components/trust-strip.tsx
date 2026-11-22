@@ -1,4 +1,5 @@
 import {
+  CHECKOUT_ENABLED,
   RETURN_WINDOW_DAYS,
   SHIPPING_FLAT_RATE,
 } from "@/constants/policies";
@@ -12,8 +13,10 @@ const FEATURES = [
   },
   {
     icon: ShieldCheck,
-    title: "Secure payments",
-    description: "Card details are never stored by us",
+    title: CHECKOUT_ENABLED ? "Secure payments" : "Order on WhatsApp",
+    description: CHECKOUT_ENABLED
+      ? "Card details are never stored by us"
+      : "We confirm every order personally",
   },
   {
     icon: RotateLeft,

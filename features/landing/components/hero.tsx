@@ -7,6 +7,12 @@ import useEmblaCarousel from "embla-carousel-react";
 import AutoPlay from "embla-carousel-autoplay";
 import { TextureButton } from "@/components/ui/texture-button";
 import { cn } from "@/lib/utils";
+import {
+  CHECKOUT_ENABLED,
+  RETURN_WINDOW_DAYS,
+  SHIPPING_FLAT_RATE,
+  SHIPPING_REGION,
+} from "@/constants/policies";
 import type { CategoryTile } from "./shop-by-category";
 
 const CATEGORY_IMAGES: Record<string, string> = {
@@ -32,6 +38,15 @@ const SLIDE_CONTENT: Record<
     description: "Toys, feeders, and care must-haves they'll love.",
   },
 };
+
+const HERO_POINTS = [
+  SHIPPING_FLAT_RATE === 0
+    ? `Free ${SHIPPING_REGION} shipping`
+    : `$${SHIPPING_FLAT_RATE} ${SHIPPING_REGION} shipping`,
+  `${RETURN_WINDOW_DAYS}-day returns`,
+  "Support replies in 1 business day",
+  CHECKOUT_ENABLED ? "Secure online checkout" : "Order easily on WhatsApp",
+];
 
 function categoryHref(name: string) {
   return `/products?category=${encodeURIComponent(name)}`;
@@ -151,6 +166,18 @@ export default function Hero({
               Browse everything
             </Link>
           </div>
+
+          <ul
+            className="animate-rise mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/80 sm:text-sm"
+            style={{ animationDelay: "0.45s" }}
+          >
+            {HERO_POINTS.map((point) => (
+              <li key={point} className="flex items-center gap-1.5">
+                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-white/70" />
+                {point}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 

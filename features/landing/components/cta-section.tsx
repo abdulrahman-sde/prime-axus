@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "reicon-react";
 import { TextureButton } from "@/components/ui/texture-button";
+import { CONTACT_EMAIL, CONTACT_WHATSAPP_HREF } from "@/constants/contact";
 
 export default function CtaSection() {
   return (
@@ -35,6 +36,22 @@ export default function CtaSection() {
                 <ArrowRight size={18} />
               </TextureButton>
             </div>
+            <p className="text-sm text-background/70">
+              Questions? Email{" "}
+              <a className="underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>
+                {CONTACT_EMAIL}
+              </a>{" "}
+              or{" "}
+              <a
+                className="underline underline-offset-4"
+                href={CONTACT_WHATSAPP_HREF}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                message us on WhatsApp
+              </a>
+              .
+            </p>
           </div>
         </div>
       </div>
