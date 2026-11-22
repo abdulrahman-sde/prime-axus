@@ -38,7 +38,7 @@ export default async function MyOrderPage({
   )}`;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:py-16">
+    <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
       <Link
         href="/account/orders"
         className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
