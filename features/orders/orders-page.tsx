@@ -19,6 +19,7 @@ import {
   Clock,
   DollarCircle,
   Edit,
+  Envelope,
   Eye,
   Search,
   TrendUp,
@@ -30,22 +31,53 @@ import { CARRIERS } from "@/lib/tracking";
 
 const PAGE_SIZE = 10;
 
-function ContactButtons({ order }: { order: DashboardOrder }) {
-  const cls =
-    "rounded-md border border-border px-2 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted";
+function WhatsAppIcon({ size = 16 }: { size?: number }) {
   return (
-    <div className="mt-2 flex flex-wrap gap-1.5">
-      <a href={order.emailHref} className={cls}>
-        Email customer
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.04 21.8a9.9 9.9 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88a9.82 9.82 0 0 1 6.99 2.9 9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88M20.52 3.45A11.8 11.8 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.48-8.4" />
+    </svg>
+  );
+}
+
+function ContactButtons({
+  order,
+  showLabels = false,
+}: {
+  order: DashboardOrder;
+  showLabels?: boolean;
+}) {
+  const cls = cn(
+    "inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-border text-xs font-medium text-foreground transition-colors hover:bg-muted",
+    showLabels ? "px-3" : "w-8",
+  );
+  return (
+    <div className="flex items-center gap-1.5">
+      <a
+        href={order.emailHref}
+        className={cls}
+        title="Email customer"
+        aria-label="Email customer"
+      >
+        <Envelope size={16} />
+        {showLabels && "Email"}
       </a>
       {order.whatsappHref && (
         <a
           href={order.whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          className={cls}
+          className={cn(cls, "text-[#25D366]")}
+          title="WhatsApp customer"
+          aria-label="WhatsApp customer"
         >
-          WhatsApp
+          <WhatsAppIcon />
+          {showLabels && <span className="text-foreground">WhatsApp</span>}
         </a>
       )}
     </div>
@@ -156,6 +188,108 @@ export default function OrdersPage({
     setDraftStatus(order.status.toUpperCase());
     setDraftCarrier(order.trackingCarrier ?? "USPS");
     setDraftTracking(order.trackingNumber ?? "");
+  }
+
+  function renderStatusCell(order: DashboardOrder) {
+    if (editingId !== order.id) {
+      return (
+        <span
+          className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${
+            statusStyles[order.status] || "bg-muted text-muted-foreground"
+          }`}
+        >
+          {order.status}
+        </span>
+      );
+    }
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          value={draftStatus}
+          onChange={(e) => setDraftStatus(e.target.value)}
+          autoFocus
+          aria-label="Order status"
+          className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground outline-none transition-colors focus:border-primary"
+        >
+          {STATUS_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+        {draftStatus === "SHIPPED" && (
+          <>
+            <select
+              value={draftCarrier}
+              onChange={(e) => setDraftCarrier(e.target.value)}
+              aria-label="Carrier"
+              className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
+            >
+              {CARRIERS.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+            <input
+              value={draftTracking}
+              onChange={(e) => setDraftTracking(e.target.value)}
+              placeholder="Tracking number"
+              aria-label="Tracking number"
+              maxLength={40}
+              className="w-36 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
+            />
+          </>
+        )}
+      </div>
+    );
+  }
+
+  function renderActions(order: DashboardOrder) {
+    if (editingId === order.id) {
+      return (
+        <>
+          <button
+            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+            onClick={() => setEditingId(null)}
+            disabled={pending}
+            aria-label="Cancel"
+          >
+            <X size={18} />
+          </button>
+          <button
+            className="rounded-md bg-primary p-1.5 text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+            onClick={() => saveStatus(order.id)}
+            disabled={pending}
+            aria-label="Save status"
+          >
+            {pending ? (
+              <span className="block h-[18px] w-[18px] animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
+            ) : (
+              <Check size={18} />
+            )}
+          </button>
+        </>
+      );
+    }
+    return (
+      <>
+        <button
+          className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          onClick={() => setDetailOrder(order)}
+          aria-label={`View order ${order.displayId}`}
+        >
+          <Eye size={18} />
+        </button>
+        <button
+          className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          onClick={() => startEdit(order)}
+          aria-label={`Change status of order ${order.displayId}`}
+        >
+          <Edit size={18} />
+        </button>
+      </>
+    );
   }
 
   return (
@@ -271,29 +405,42 @@ export default function OrdersPage({
             </div>
           ) : (
             <div className="overflow-hidden rounded-xl border border-border bg-background shadow-sm">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[900px] border-collapse text-left">
+              {/* Desktop and tablet: one line per order */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[1180px] border-collapse text-left">
                   <thead className="border-b border-border bg-muted">
                     <tr>
-                      <th className="px-6 py-4 text-sm font-medium text-muted-foreground">
-                        Order ID
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        Order
                       </th>
-                      <th className="px-6 py-4 text-sm font-medium text-muted-foreground">
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Customer
                       </th>
-                      <th className="px-6 py-4 text-sm font-medium text-muted-foreground">
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        Phone
+                      </th>
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        Contact
+                      </th>
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Product
                       </th>
-                      <th className="px-6 py-4 text-sm font-medium text-muted-foreground">
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        Qty
+                      </th>
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Date
                       </th>
-                      <th className="px-6 py-4 text-sm font-medium text-muted-foreground">
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Total
                       </th>
-                      <th className="px-6 py-4 text-sm font-medium text-muted-foreground">
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        Payment
+                      </th>
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Status
                       </th>
-                      <th className="px-6 py-4 text-right text-sm font-medium text-muted-foreground">
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground text-right">
                         Actions
                       </th>
                     </tr>
@@ -302,36 +449,39 @@ export default function OrdersPage({
                     {pageOrders.map((order) => {
                       const first = order.items[0];
                       const extraCount = order.items.length - 1;
-                      const isEditing = editingId === order.id;
+                      const totalQty = order.items.reduce(
+                        (sum, item) => sum + item.quantity,
+                        0,
+                      );
                       return (
                         <tr
                           key={order.id}
                           className="transition-colors hover:bg-muted/50"
                         >
-                          <td className="px-6 py-4 text-sm font-semibold text-foreground">
+                          <td className="whitespace-nowrap px-4 py-3 text-sm font-semibold text-foreground">
                             {order.displayId}
                           </td>
-                          <td className="px-6 py-4">
-                            <div className="text-sm font-medium text-foreground">
+                          <td className="whitespace-nowrap px-4 py-3 text-sm">
+                            <div className="max-w-[200px] truncate font-medium text-foreground">
                               {order.customer.name}
                             </div>
-                            <div className="text-xs text-muted-foreground">
+                            <div className="max-w-[200px] truncate text-xs text-muted-foreground">
                               {order.customer.email}
                             </div>
-                            {order.phone && (
-                              <div className="text-xs text-muted-foreground">
-                                {order.phone}
-                              </div>
-                            )}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-sm text-muted-foreground">
+                            {order.phone ?? "\u2014"}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-sm">
                             <ContactButtons order={order} />
                           </td>
-                          <td className="px-6 py-4">
-                            <div className="flex items-center gap-4">
-                              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border">
+                          <td className="whitespace-nowrap px-4 py-3 text-sm">
+                            <div className="flex items-center gap-3">
+                              <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-border">
                                 {first?.image ? (
                                   <Image
                                     fill
-                                    sizes="48px"
+                                    sizes="40px"
                                     className="h-full w-full object-cover"
                                     src={first.image}
                                     alt=""
@@ -342,125 +492,38 @@ export default function OrdersPage({
                                   </div>
                                 )}
                               </div>
-                              <div className="min-w-0">
-                                <span className="block truncate text-sm text-foreground">
+                              <div className="min-w-0 max-w-[220px]">
+                                <span className="block truncate text-foreground">
                                   {first?.name ?? "\u2014"}
                                 </span>
-                                {first && (
+                                {extraCount > 0 && (
                                   <span className="text-xs text-muted-foreground">
-                                    Qty {first.quantity}
-                                    {extraCount > 0 && ` +${extraCount} more`}
+                                    +{extraCount} more
                                   </span>
                                 )}
                               </div>
                             </div>
                           </td>
-                          <td className="px-6 py-4 text-sm text-foreground">
+                          <td className="whitespace-nowrap px-4 py-3 text-sm tabular-nums text-foreground">
+                            {totalQty}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-sm text-foreground">
                             {order.date}
                           </td>
-                          <td className="px-6 py-4 text-sm font-medium text-foreground">
+                          <td className="whitespace-nowrap px-4 py-3 text-sm font-medium tabular-nums text-foreground">
                             {formatPrice(order.total)}
                           </td>
-                          <td className="px-6 py-4">
-                            {isEditing ? (
-                              <div className="flex flex-col gap-2">
-                                <select
-                                  value={draftStatus}
-                                  onChange={(e) =>
-                                    setDraftStatus(e.target.value)
-                                  }
-                                  autoFocus
-                                  className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground outline-none transition-colors focus:border-primary"
-                                >
-                                  {STATUS_OPTIONS.map((opt) => (
-                                    <option key={opt.value} value={opt.value}>
-                                      {opt.label}
-                                    </option>
-                                  ))}
-                                </select>
-                                {draftStatus === "SHIPPED" && (
-                                  <>
-                                    <select
-                                      value={draftCarrier}
-                                      onChange={(e) =>
-                                        setDraftCarrier(e.target.value)
-                                      }
-                                      aria-label="Carrier"
-                                      className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
-                                    >
-                                      {CARRIERS.map((c) => (
-                                        <option key={c} value={c}>
-                                          {c}
-                                        </option>
-                                      ))}
-                                    </select>
-                                    <input
-                                      value={draftTracking}
-                                      onChange={(e) =>
-                                        setDraftTracking(e.target.value)
-                                      }
-                                      placeholder="Tracking number"
-                                      aria-label="Tracking number"
-                                      maxLength={40}
-                                      className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
-                                    />
-                                  </>
-                                )}
-                              </div>
-                            ) : (
-                              <span
-                                className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                                  statusStyles[order.status] ||
-                                  "bg-muted text-muted-foreground"
-                                }`}
-                              >
-                                {order.status}
-                              </span>
-                            )}
+                          <td className="whitespace-nowrap px-4 py-3 text-sm">
+                            <span className="block max-w-[150px] truncate text-muted-foreground">
+                              {order.paymentMethod}
+                            </span>
                           </td>
-                          <td className="px-6 py-4">
-                            <div className="flex items-center justify-end gap-2">
-                              {isEditing ? (
-                                <>
-                                  <button
-                                    className="p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
-                                    onClick={() => setEditingId(null)}
-                                    disabled={pending}
-                                    aria-label="Cancel"
-                                  >
-                                    <X size={18} />
-                                  </button>
-                                  <button
-                                    className="bg-primary p-1.5 text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
-                                    onClick={() => saveStatus(order.id)}
-                                    disabled={pending}
-                                    aria-label="Save status"
-                                  >
-                                    {pending ? (
-                                      <span className="block h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
-                                    ) : (
-                                      <Check size={18} />
-                                    )}
-                                  </button>
-                                </>
-                              ) : (
-                                <>
-                                  <button
-                                    className="p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                                    onClick={() => setDetailOrder(order)}
-                                    aria-label={`View order ${order.displayId}`}
-                                  >
-                                    <Eye size={18} />
-                                  </button>
-                                  <button
-                                    className="p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                                    onClick={() => startEdit(order)}
-                                    aria-label={`Edit order ${order.displayId}`}
-                                  >
-                                    <Edit size={18} />
-                                  </button>
-                                </>
-                              )}
+                          <td className="whitespace-nowrap px-4 py-3 text-sm">
+                            {renderStatusCell(order)}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-sm">
+                            <div className="flex items-center justify-end gap-1">
+                              {renderActions(order)}
                             </div>
                           </td>
                         </tr>
@@ -469,6 +532,69 @@ export default function OrdersPage({
                   </tbody>
                 </table>
               </div>
+
+              {/* Mobile: one card per order */}
+              <ul className="divide-y divide-border md:hidden">
+                {pageOrders.map((order) => {
+                  const first = order.items[0];
+                  const extraCount = order.items.length - 1;
+                  return (
+                    <li key={order.id} className="space-y-3 p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-foreground">
+                            {order.displayId}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {order.date} · {formatPrice(order.total)}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1">
+                          {renderActions(order)}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-border">
+                          {first?.image ? (
+                            <Image
+                              fill
+                              sizes="44px"
+                              className="h-full w-full object-cover"
+                              src={first.image}
+                              alt=""
+                            />
+                          ) : null}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm text-foreground">
+                            {first?.name ?? "\u2014"}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Qty {first?.quantity ?? 0}
+                            {extraCount > 0 && ` +${extraCount} more`}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-foreground">
+                            {order.customer.name}
+                          </p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {order.customer.email}
+                            {order.phone ? ` · ${order.phone}` : ""}
+                          </p>
+                        </div>
+                        <ContactButtons order={order} />
+                      </div>
+
+                      <div>{renderStatusCell(order)}</div>
+                    </li>
+                  );
+                })}
+              </ul>
 
               {filteredOrders.length > PAGE_SIZE && (
                 <DataTablePagination
@@ -516,7 +642,9 @@ export default function OrdersPage({
                         {detailOrder.phone}
                       </p>
                     )}
-                    <ContactButtons order={detailOrder} />
+                    <div className="mt-2">
+                      <ContactButtons order={detailOrder} showLabels />
+                    </div>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Status</p>
